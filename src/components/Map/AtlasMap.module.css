@@ -1,0 +1,225 @@
+/* Map and details sit in two columns. The panel is a sibling of the map, not over it. */
+.frame {
+  --map-control-end: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+}
+
+.frame[data-side-panel] {
+  gap: 8px;
+}
+
+.frame[data-side-panel='right'] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.frame[data-side-panel='left'] {
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.frame[data-side-panel='right'] > aside {
+  order: 1;
+}
+
+/* Narrow (mobile): stack the map on top and the details panel below, so the map
+   stays visible instead of the 320px panel squeezing its column to nothing.
+   The panel takes its full height and the page scrolls, never the panel. */
+.frame[data-side-panel][data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 320px auto;
+}
+
+.frame[data-side-panel] > aside {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.frame[data-side-panel][data-narrow] > aside {
+  order: 1;
+  height: auto;
+}
+
+/* `isolation` keeps the basemap (z-index -1) above this background. */
+.root {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--atlas-card-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--atlas-background);
+}
+
+.root[data-embedded] {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Leaves room for the bottom corner controls so a long legend scrolls instead of covering them. */
+.legend {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 24px);
+  border: 1px solid var(--atlas-card-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--atlas-card);
+  color: var(--atlas-text);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.legendToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--atlas-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legendToggle svg {
+  transition: transform 150ms ease;
+}
+
+.legendToggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.legendList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0 12px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.legendList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hotspotSwatch {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--atlas-text);
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--atlas-text) 12%, transparent);
+}
+
+.heatSwatch {
+  width: 16px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--atlas-warning) 40%, transparent), var(--atlas-error));
+}
+
+.kindIcon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.topControls {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: var(--map-control-end);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Date pill then draw button, stacked vertically and right-aligned so the
+ * square draw button hugs the right edge under the wider date pill. The
+ * drawing chip sits to their left. */
+.topStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.areaChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--atlas-card-border);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--atlas-card);
+  color: var(--atlas-text);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.controls {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: var(--map-control-end);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Zoom in and out share one rounded block. The card fill sits behind the border, same as the single buttons. */
+.controlGroup {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--atlas-card);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--atlas-card);
+  color: var(--atlas-text);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.control:hover {
+  background-color: color-mix(in srgb, var(--atlas-text) 8%, var(--atlas-card));
+}
+
+.controlGroup .control {
+  border: 0;
+  border-radius: 0;
+}
+
+.controlGroup .control + .control {
+  border-top: 1px solid var(--atlas-border);
+}
+
+.control[data-active] {
+  background-color: var(--atlas-primary);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}

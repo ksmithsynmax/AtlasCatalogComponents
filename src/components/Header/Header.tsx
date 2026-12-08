@@ -109,7 +109,7 @@ function PanelHeader({
   onAddPage,
 }: HeaderProps) {
   return (
-    <Paper withBorder p="xl" maw={720} bg={token.card}>
+    <Paper withBorder p="xl" bg={token.card}>
       {/* Top row: brand lockup + window controls */}
       <Group justify="space-between" align="flex-start" wrap="nowrap">
         <Group gap={6} align="center" wrap="nowrap">

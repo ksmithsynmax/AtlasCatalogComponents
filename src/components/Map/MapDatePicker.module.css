@@ -1,0 +1,154 @@
+/* A square calendar button that reveals the date on hover/focus (and while the
+ * calendar is open). Collapsed it matches the other 40x40 map controls:
+ * 11px + 18px icon + 11px = 40px. */
+.trigger {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--atlas-card);
+  color: var(--atlas-text);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.trigger:hover {
+  background-color: color-mix(in srgb, var(--atlas-text) 8%, var(--atlas-card));
+}
+
+.trigger[data-active] {
+  border-color: var(--atlas-primary);
+  background-color: var(--atlas-primary);
+  color: var(--atlas-card);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.triggerDate {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 160ms ease, margin-right 160ms ease, opacity 140ms ease;
+}
+
+.trigger:hover .triggerDate,
+.trigger:focus-visible .triggerDate,
+.trigger[data-active] .triggerDate {
+  max-width: 180px;
+  margin-right: 8px;
+  opacity: 1;
+}
+
+.triggerIcon {
+  display: block;
+  flex: none;
+}
+
+.dropdown {
+  width: 260px;
+  padding: 12px;
+  border: 1px solid var(--atlas-card-border);
+  background-color: var(--atlas-card);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.monthLabel {
+  color: var(--atlas-text);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.nav {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: none;
+  color: var(--atlas-textSecondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.nav:hover {
+  background-color: color-mix(in srgb, var(--atlas-text) 8%, transparent);
+  color: var(--atlas-text);
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekdays {
+  margin-bottom: 4px;
+}
+
+.weekdays span {
+  padding: 4px 0;
+  color: var(--atlas-textSecondary);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  text-align: center;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: none;
+  color: var(--atlas-text);
+  font-size: var(--mantine-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.day:hover {
+  background-color: color-mix(in srgb, var(--atlas-text) 8%, transparent);
+}
+
+.day[data-today] {
+  box-shadow: inset 0 0 0 1px var(--atlas-card-border);
+}
+
+.day[data-selected] {
+  background-color: var(--atlas-primary);
+  color: var(--atlas-card);
+  font-weight: 600;
+}
+
+.day[data-selected]:hover {
+  background-color: var(--atlas-primary-hover);
+}
+
+.day:focus-visible,
+.nav:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 1px;
+}

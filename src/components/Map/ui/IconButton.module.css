@@ -1,0 +1,22 @@
+.button {
+  color: var(--atlas-textSecondary);
+  --ai-bg: transparent;
+  background-color: transparent;
+}
+
+.button:hover:not(:disabled):not([data-disabled]) {
+  background-color: var(--atlas-border);
+  color: var(--atlas-text);
+}
+
+.button:disabled,
+.button[data-disabled] {
+  --ai-bg: transparent;
+  background-color: transparent;
+  color: var(--atlas-textSecondary);
+  opacity: 0.4;
+}
+
+.button[data-round] {
+  border: 1px solid var(--atlas-border);
+}

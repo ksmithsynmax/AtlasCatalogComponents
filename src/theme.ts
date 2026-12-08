@@ -104,6 +104,9 @@ export type HeaderVariant = 'panel' | 'hero'
 /** How a brand styles KPIs: separate cards vs a single inverted band. */
 export type KpiVariant = 'card' | 'band'
 
+/** How a brand styles the Table: an editable builder card vs an editorial report. */
+export type TableVariant = 'builder' | 'report'
+
 /** Per-brand border radii (px) applied to components via theme defaults. */
 export interface BrandRadii {
   card: number
@@ -117,6 +120,7 @@ export const brands: Record<
     colors: BrandPalette
     headerVariant: HeaderVariant
     kpiVariant: KpiVariant
+    tableVariant: TableVariant
     radii: BrandRadii
   }
 > = {
@@ -125,6 +129,7 @@ export const brands: Record<
     colors: atlasColors,
     headerVariant: 'panel',
     kpiVariant: 'card',
+    tableVariant: 'builder',
     radii: { card: 8, button: 4 },
   },
   editorial: {
@@ -132,6 +137,7 @@ export const brands: Record<
     colors: editorialColors,
     headerVariant: 'hero',
     kpiVariant: 'band',
+    tableVariant: 'report',
     // Editorial is sharp/boxy: square corners.
     radii: { card: 0, button: 0 },
   },
@@ -187,6 +193,37 @@ function tokenVars(s: BrandScheme): Record<string, string> {
     '--color-error': s.error,
     '--color-text': s.text,
     '--color-text-secondary': s.textSecondary,
+  }
+}
+
+/**
+ * `--atlas-*` aliases for the ported Map subsystem's CSS modules. They mirror
+ * our palette tokens (atlas `accent3` is our `maritime`) plus a few derived
+ * neutrals, so the map restyles per brand + scheme with no component changes.
+ */
+function atlasAliasVars(s: BrandScheme, scheme: 'light' | 'dark'): Record<string, string> {
+  const mix = (pct: number, b = 'transparent') => `color-mix(in srgb, ${s.text} ${pct}%, ${b})`
+  return {
+    '--atlas-background': s.background,
+    '--atlas-card': s.card,
+    '--atlas-primary': s.primary,
+    '--atlas-secondary': s.secondary,
+    '--atlas-accent1': s.accent1,
+    '--atlas-accent2': s.accent2,
+    '--atlas-accent3': s.maritime,
+    '--atlas-success': s.success,
+    '--atlas-warning': s.warning,
+    '--atlas-error': s.error,
+    '--atlas-text': s.text,
+    '--atlas-textSecondary': s.textSecondary,
+    '--atlas-card-border': mix(8),
+    '--atlas-border': mix(10),
+    '--atlas-divider': mix(6),
+    '--atlas-hover': scheme === 'dark' ? s.card : mix(8),
+    '--atlas-primary-hover': `color-mix(in srgb, ${s.text} 15%, ${s.primary})`,
+    '--atlas-tooltip-bg': scheme === 'light' ? s.text : s.card,
+    '--atlas-tooltip-color': scheme === 'light' ? s.card : s.text,
+    '--atlas-tooltip-border': scheme === 'light' ? 'transparent' : mix(10),
   }
 }
 
@@ -250,6 +287,8 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     primaryColor: 'primary',
     autoContrast: true,
     defaultRadius: 'md',
+    // `xxs` isn't a Mantine default; the Map's pills and captions use it.
+    fontSizes: { xxs: '0.625rem' },
     fontFamily:
       '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
     components: {
@@ -290,6 +329,7 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     variables: {},
     light: {
       ...tokenVars(light),
+      ...atlasAliasVars(light, 'light'),
       '--mantine-color-body': light.background,
       '--mantine-color-text': light.text,
       '--mantine-color-dimmed': light.textSecondary,
@@ -299,6 +339,7 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     },
     dark: {
       ...tokenVars(dark),
+      ...atlasAliasVars(dark, 'dark'),
       '--mantine-color-body': dark.background,
       '--mantine-color-text': dark.text,
       '--mantine-color-dimmed': dark.textSecondary,

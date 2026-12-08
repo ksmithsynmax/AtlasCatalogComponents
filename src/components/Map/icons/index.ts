@@ -1,0 +1,5 @@
+export { AreaOfInterestIcon } from './AreaOfInterestIcon'
+export { LayersIcon } from './LayersIcon'
+export { MapIcon } from './MapIcon'
+export { ZoomInIcon } from './ZoomInIcon'
+export { ZoomOutIcon } from './ZoomOutIcon'
