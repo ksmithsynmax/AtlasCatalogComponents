@@ -43,17 +43,3 @@ export const Row: Story = {
     />
   ),
 }
-
-/** The four-metric vessel overview row. */
-export const VesselOverview: Story = {
-  render: () => (
-    <KpiGroup
-      items={[
-        { label: 'Metric 1', value: '20' },
-        { label: 'Metric 2', value: '10' },
-        { label: 'Metric 3', value: '8' },
-        { label: 'Metric 4', value: '133' },
-      ]}
-    />
-  ),
-}
