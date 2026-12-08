@@ -1,11 +1,314 @@
-import { createTheme } from '@mantine/core';
+import {
+  colorsTuple,
+  createTheme,
+  virtualColor,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core'
 
 /**
- * Shared Mantine theme used by both the app and Storybook.
- * Customize colors, fonts, spacing, etc. here.
+ * A single color scheme (light or dark) for a brand.
+ * Values map 1:1 to the design-system palette sheets.
  */
-export const theme = createTheme({
-  primaryColor: 'blue',
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
-});
+export interface BrandScheme {
+  background: string
+  card: string
+  primary: string
+  secondary: string
+  accent1: string
+  accent2: string
+  maritime: string
+  success: string
+  warning: string
+  error: string
+  text: string
+  textSecondary: string
+}
+
+export interface BrandPalette {
+  light: BrandScheme
+  dark: BrandScheme
+}
+
+/* ------------------------------------------------------------------ */
+/* Brand palettes                                                      */
+/* ------------------------------------------------------------------ */
+
+export const atlasColors: BrandPalette = {
+  light: {
+    background: '#F0F1F2',
+    card: '#FFFFFF',
+    primary: '#047D95',
+    secondary: '#9057D5',
+    accent1: '#FA4A95',
+    accent2: '#EB6330',
+    maritime: '#006CD7',
+    success: '#1C8522',
+    warning: '#C78802',
+    error: '#E5484D',
+    text: '#0A0E19',
+    textSecondary: '#424750',
+  },
+  dark: {
+    background: '#0A0E19',
+    card: '#1A2133',
+    primary: '#059FBD',
+    secondary: '#9057D5',
+    accent1: '#FA4A95',
+    accent2: '#EB6330',
+    maritime: '#2994FF',
+    success: '#25A72C',
+    warning: '#F5B800',
+    error: '#E5484D',
+    text: '#F5F7FA',
+    textSecondary: '#9AA1AD',
+  },
+}
+
+export const editorialColors: BrandPalette = {
+  light: {
+    background: '#F3F4F6',
+    card: '#FFFFFF',
+    primary: '#3A73C4',
+    secondary: '#9057D5',
+    accent1: '#FA4A95',
+    accent2: '#EB6330',
+    maritime: '#006CD7',
+    success: '#1C8522',
+    warning: '#C78802',
+    error: '#E5484D',
+    text: '#0C0D11',
+    textSecondary: '#4B4D52',
+  },
+  dark: {
+    background: '#14171C',
+    card: '#1C2127',
+    primary: '#3A73C4',
+    secondary: '#9057D5',
+    accent1: '#FA4A95',
+    accent2: '#EB6330',
+    maritime: '#2994FF',
+    success: '#25A72C',
+    warning: '#F5B800',
+    error: '#E5484D',
+    text: '#F3F4F6',
+    textSecondary: '#969A9F',
+  },
+}
+
+export type BrandId = 'atlas' | 'editorial'
+
+/** How a brand styles the shared Header: a compact card vs a full-width hero. */
+export type HeaderVariant = 'panel' | 'hero'
+
+/** How a brand styles KPIs: separate cards vs a single inverted band. */
+export type KpiVariant = 'card' | 'band'
+
+/** Per-brand border radii (px) applied to components via theme defaults. */
+export interface BrandRadii {
+  card: number
+  button: number
+}
+
+export const brands: Record<
+  BrandId,
+  {
+    label: string
+    colors: BrandPalette
+    headerVariant: HeaderVariant
+    kpiVariant: KpiVariant
+    radii: BrandRadii
+  }
+> = {
+  atlas: {
+    label: 'Atlas',
+    colors: atlasColors,
+    headerVariant: 'panel',
+    kpiVariant: 'card',
+    radii: { card: 8, button: 4 },
+  },
+  editorial: {
+    label: 'Editorial',
+    colors: editorialColors,
+    headerVariant: 'hero',
+    kpiVariant: 'band',
+    // Editorial is sharp/boxy: square corners.
+    radii: { card: 0, button: 0 },
+  },
+}
+
+export const brandOrder: BrandId[] = ['atlas', 'editorial']
+export const DEFAULT_BRAND: BrandId = 'atlas'
+
+/** Convenience accessor for a brand's tokens in a given scheme. */
+export function getBrandColors(brand: BrandId, scheme: 'light' | 'dark') {
+  return brands[brand].colors[scheme]
+}
+
+/* ------------------------------------------------------------------ */
+/* Design tokens as named CSS variables                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Our palette tokens exposed as `var(--color-*)`. Reference these in
+ * components so the code reads in the design system's own token names
+ * (e.g. `token.primary`, `token.textSecondary`). They resolve to the exact
+ * hex for the active brand + color scheme (set by `cssVariablesResolver`).
+ */
+export const token = {
+  background: 'var(--color-background)',
+  card: 'var(--color-card)',
+  primary: 'var(--color-primary)',
+  secondary: 'var(--color-secondary)',
+  accent1: 'var(--color-accent-1)',
+  accent2: 'var(--color-accent-2)',
+  maritime: 'var(--color-maritime)',
+  success: 'var(--color-success)',
+  warning: 'var(--color-warning)',
+  error: 'var(--color-error)',
+  text: 'var(--color-text)',
+  textSecondary: 'var(--color-text-secondary)',
+} as const
+
+export type TokenName = keyof typeof token
+
+/** Maps a brand scheme's exact hex values to the `--color-*` variables. */
+function tokenVars(s: BrandScheme): Record<string, string> {
+  return {
+    '--color-background': s.background,
+    '--color-card': s.card,
+    '--color-primary': s.primary,
+    '--color-secondary': s.secondary,
+    '--color-accent-1': s.accent1,
+    '--color-accent-2': s.accent2,
+    '--color-maritime': s.maritime,
+    '--color-success': s.success,
+    '--color-warning': s.warning,
+    '--color-error': s.error,
+    '--color-text': s.text,
+    '--color-text-secondary': s.textSecondary,
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme construction                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Derive a neutral by mixing a palette color toward another palette color,
+ * using CSS `color-mix` — the same approach the design system uses for shaded
+ * series. This never invents a new hex; it only blends existing tokens.
+ */
+const mixToward = (base: string, toward: string, pct: number) =>
+  `color-mix(in srgb, ${toward} ${pct}%, ${base})`
+
+/**
+ * Builds a Mantine `dark` scale entirely from a brand's exact dark tokens so
+ * Mantine's semantic slots line up with the design: [0] text, [2] secondary
+ * text, [6] card, [7] body background. The only non-verbatim slots are the
+ * border/hover neutrals ([4]/[5]), which are blended from `card`→`text` via
+ * color-mix since the palette provides no dedicated border token.
+ */
+function buildDarkTuple(d: BrandScheme): MantineColorsTuple {
+  return [
+    d.text, // 0 text
+    d.text, // 1
+    d.textSecondary, // 2 secondary text / dimmed
+    d.textSecondary, // 3
+    mixToward(d.card, d.text, 15), // 4 border (blend of existing tokens)
+    mixToward(d.card, d.text, 8), // 5 surface hover (blend of existing tokens)
+    d.card, // 6 card / default surface
+    d.background, // 7 body background
+    d.background, // 8
+    d.background, // 9
+  ]
+}
+
+export interface BrandTheme {
+  theme: ReturnType<typeof createTheme>
+  cssVariablesResolver: CSSVariablesResolver
+}
+
+const themeCache = new Map<BrandId, BrandTheme>()
+
+/**
+ * Creates (and caches) the Mantine theme + CSS variables resolver for a brand.
+ *
+ * Every brand color is applied **verbatim** via `colorsTuple`, which repeats the
+ * exact hex across all 10 shades — no new colors are generated. Colors that
+ * differ between light and dark (primary, maritime, success, warning) use
+ * `virtualColor` to swap the exact value per scheme.
+ */
+export function createBrandTheme(brand: BrandId): BrandTheme {
+  const cached = themeCache.get(brand)
+  if (cached) return cached
+
+  const { light, dark } = brands[brand].colors
+  const { radii } = brands[brand]
+
+  const theme = createTheme({
+    primaryColor: 'primary',
+    autoContrast: true,
+    defaultRadius: 'md',
+    fontFamily:
+      '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
+    components: {
+      // Theme-driven radii: surfaces use `card`, buttons use `button`
+      Paper: { defaultProps: { radius: radii.card } },
+      Card: { defaultProps: { radius: radii.card } },
+      Button: { defaultProps: { radius: radii.button } },
+    },
+    colors: {
+      dark: buildDarkTuple(dark),
+
+      // Mode-dependent brand tokens — exact hex, swapped per scheme
+      primaryLight: colorsTuple(light.primary),
+      primaryDark: colorsTuple(dark.primary),
+      primary: virtualColor({ name: 'primary', light: 'primaryLight', dark: 'primaryDark' }),
+
+      maritimeLight: colorsTuple(light.maritime),
+      maritimeDark: colorsTuple(dark.maritime),
+      maritime: virtualColor({ name: 'maritime', light: 'maritimeLight', dark: 'maritimeDark' }),
+
+      successLight: colorsTuple(light.success),
+      successDark: colorsTuple(dark.success),
+      success: virtualColor({ name: 'success', light: 'successLight', dark: 'successDark' }),
+
+      warningLight: colorsTuple(light.warning),
+      warningDark: colorsTuple(dark.warning),
+      warning: virtualColor({ name: 'warning', light: 'warningLight', dark: 'warningDark' }),
+
+      // Shared across modes — exact hex
+      secondary: colorsTuple(light.secondary),
+      accent1: colorsTuple(light.accent1),
+      accent2: colorsTuple(light.accent2),
+      error: colorsTuple(light.error),
+    },
+  })
+
+  const cssVariablesResolver: CSSVariablesResolver = () => ({
+    variables: {},
+    light: {
+      ...tokenVars(light),
+      '--mantine-color-body': light.background,
+      '--mantine-color-text': light.text,
+      '--mantine-color-dimmed': light.textSecondary,
+      '--mantine-color-default': light.card,
+      '--mantine-color-default-border': mixToward(light.card, light.text, 15),
+      '--mantine-color-default-hover': mixToward(light.card, light.text, 6),
+    },
+    dark: {
+      ...tokenVars(dark),
+      '--mantine-color-body': dark.background,
+      '--mantine-color-text': dark.text,
+      '--mantine-color-dimmed': dark.textSecondary,
+      '--mantine-color-default': dark.card,
+      '--mantine-color-default-border': mixToward(dark.card, dark.text, 15),
+      '--mantine-color-default-hover': mixToward(dark.card, dark.text, 8),
+    },
+  })
+
+  const result: BrandTheme = { theme, cssVariablesResolver }
+  themeCache.set(brand, result)
+  return result
+}

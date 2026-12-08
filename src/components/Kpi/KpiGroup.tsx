@@ -1,0 +1,72 @@
+import type { ReactNode } from 'react'
+import { Box, SimpleGrid, Text, useComputedColorScheme } from '@mantine/core'
+import { useBrand } from '../../ThemeProvider'
+import { brands } from '../../theme'
+import { Kpi } from './Kpi'
+
+export interface KpiItem {
+  label: string
+  value: ReactNode
+}
+
+export interface KpiGroupProps {
+  items: KpiItem[]
+}
+
+/**
+ * A row of KPIs whose layout is driven by the active brand's `kpiVariant`:
+ * - Atlas (`card`): separate cards in a responsive grid, label above value.
+ * - Editorial (`band`): one contiguous inverted band (background/text swapped
+ *   relative to the page), value above a muted label, divided by thin rules.
+ * Same content either way; colors come from our tokens.
+ */
+export function KpiGroup({ items }: KpiGroupProps) {
+  const { brand } = useBrand()
+
+  if (brands[brand].kpiVariant === 'band') {
+    return <KpiBand items={items} />
+  }
+
+  return (
+    <SimpleGrid cols={{ base: 2, sm: Math.min(items.length, 4) }} spacing="md">
+      {items.map((it, i) => (
+        <Kpi key={i} label={it.label} value={it.value} />
+      ))}
+    </SimpleGrid>
+  )
+}
+
+/**
+ * Band: KPI cells inverted relative to the page — each cell uses the brand's
+ * *opposite* color scheme, so a light page gets a dark band (white text) and a
+ * dark page gets a white band (dark text). The 4px gaps show the page behind.
+ */
+function KpiBand({ items }: KpiGroupProps) {
+  const { brand } = useBrand()
+  const scheme = useComputedColorScheme('dark')
+  const opposite = brands[brand].colors[scheme === 'dark' ? 'light' : 'dark']
+  const surface = opposite.card
+  const fg = opposite.text
+
+  return (
+    <Box style={{ display: 'flex', gap: 4 }}>
+      {items.map((it, i) => (
+        <Box
+          key={i}
+          bg={surface}
+          style={{
+            flex: 1,
+            padding: '16px 20px',
+          }}
+        >
+          <Text fw={700} lh={1.1} style={{ fontSize: '1.75rem', color: fg }}>
+            {it.value}
+          </Text>
+          <Text fz="sm" mt={4} style={{ color: fg }}>
+            {it.label}
+          </Text>
+        </Box>
+      ))}
+    </Box>
+  )
+}

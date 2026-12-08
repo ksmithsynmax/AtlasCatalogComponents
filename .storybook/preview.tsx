@@ -1,49 +1,47 @@
-import { useEffect } from 'react'
 import { definePreview } from '@storybook/react-vite'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'
-import {
-  MantineProvider,
-  useMantineColorScheme,
-  type MantineColorScheme,
-} from '@mantine/core'
-import { Notifications } from '@mantine/notifications'
-
-import '@mantine/core/styles.css'
-import '@mantine/notifications/styles.css'
-
-import { theme } from '../src/theme'
-
-function ColorSchemeWrapper({
-  colorScheme,
-  children,
-}: {
-  colorScheme: MantineColorScheme
-  children: React.ReactNode
-}) {
-  const { setColorScheme } = useMantineColorScheme()
-  useEffect(() => {
-    setColorScheme(colorScheme)
-  }, [colorScheme, setColorScheme])
-  return <>{children}</>
-}
+import { ThemeProvider } from '../src/ThemeProvider'
+import { brandOrder, brands, type BrandId } from '../src/theme'
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
   decorators: [
-    (Story, context) => (
-      <MantineProvider theme={theme}>
-        <Notifications />
-        <ColorSchemeWrapper colorScheme={context.globals.colorScheme ?? 'light'}>
+    (Story, context) => {
+      const brand = (context.globals.brand ?? 'atlas') as BrandId
+      const colorScheme = (context.globals.colorScheme ?? 'dark') as
+        | 'light'
+        | 'dark'
+      return (
+        // key remounts when brand/scheme changes; forceColorScheme makes the
+        // toolbar fully control light/dark (an effect-based sync wasn't applying).
+        <ThemeProvider
+          key={`${brand}-${colorScheme}`}
+          brand={brand}
+          forceColorScheme={colorScheme}
+        >
           <Story />
-        </ColorSchemeWrapper>
-      </MantineProvider>
-    ),
+        </ThemeProvider>
+      )
+    },
   ],
   globalTypes: {
+    brand: {
+      description: 'Design system brand',
+      defaultValue: 'atlas',
+      toolbar: {
+        title: 'Brand',
+        icon: 'paintbrush',
+        items: brandOrder.map((id) => ({
+          value: id,
+          title: brands[id].label,
+        })),
+        dynamicTitle: true,
+      },
+    },
     colorScheme: {
       description: 'Mantine color scheme',
-      defaultValue: 'light',
+      defaultValue: 'dark',
       toolbar: {
         title: 'Color scheme',
         icon: 'contrast',

@@ -1,17 +1,50 @@
-import { Center, Stack, Title } from '@mantine/core'
-import { WelcomeCard } from './components/WelcomeCard'
+import {
+  Button,
+  Container,
+  Group,
+  SegmentedControl,
+  Stack,
+  Title,
+  useMantineColorScheme,
+} from '@mantine/core'
+import { useBrand } from './ThemeProvider'
+import { brandOrder, brands } from './theme'
+import { ColorPalette } from './components/ColorPalette'
+import { Header } from './components/Header'
 
 function App() {
+  const { toggleColorScheme } = useMantineColorScheme()
+  const { brand, setBrand } = useBrand()
+
   return (
-    <Center mih="100vh" p="xl">
-      <Stack align="center" gap="xl">
-        <Title order={1}>Atlas Catalog Components</Title>
-        <WelcomeCard
-          title="Atlas Catalog"
-          description="A starter component built with Mantine and documented in Storybook."
+    <Container size="lg" py="xl">
+      <Stack gap="xl">
+        <Group justify="space-between" align="center">
+          <Title order={1}>Catalog Components</Title>
+          <Group>
+            <SegmentedControl
+              value={brand}
+              onChange={(v) => setBrand(v as typeof brand)}
+              data={brandOrder.map((id) => ({
+                value: id,
+                label: brands[id].label,
+              }))}
+            />
+            <Button variant="default" onClick={toggleColorScheme}>
+              Toggle color scheme
+            </Button>
+          </Group>
+        </Group>
+
+        <ColorPalette />
+
+        <Header
+          category="Maritime · Vessel of interest"
+          title="Untitled vessel"
+          description="Bottom line up front. Name a vessel in chat and Atlas replaces this with the takeaway on its path, dark events and deception."
         />
       </Stack>
-    </Center>
+    </Container>
   )
 }
 
