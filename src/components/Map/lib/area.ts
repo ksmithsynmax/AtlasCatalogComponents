@@ -1,4 +1,4 @@
-import type { MapFeature } from './types';
+import type { MapFeature } from '../types';
 
 /** [longitude, latitude] vertices of a drawn area, without repeating the first at the end. */
 export type MapArea = [number, number][];

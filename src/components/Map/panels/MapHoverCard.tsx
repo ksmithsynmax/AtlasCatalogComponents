@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Flag, flagsOf } from './flag';
+import { Flag, flagsOf } from '../overlays/flag';
 import classes from './MapHoverCard.module.css';
-import type { MapFeature } from './types';
+import type { MapFeature } from '../types';
 
 const HIDDEN = new Set(['Flag', 'Flags']);
 

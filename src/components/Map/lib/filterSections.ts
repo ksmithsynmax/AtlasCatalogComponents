@@ -1,4 +1,4 @@
-import type { MapFilterSection, MapFilters } from './types';
+import type { MapFilterSection, MapFilters } from '../types';
 
 /** Section id for a single-product panel, which has no section header. */
 export const SINGLE_SECTION = 'main';

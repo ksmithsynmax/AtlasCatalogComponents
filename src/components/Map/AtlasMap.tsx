@@ -1,4 +1,4 @@
-import './maplibre';
+import './lib/maplibre';
 import { HeatmapLayer } from '@deck.gl/aggregation-layers';
 import { LinearInterpolator, type MapViewState as DeckViewState } from '@deck.gl/core';
 import { PathLayer, PolygonLayer, ScatterplotLayer, TextLayer } from '@deck.gl/layers';
@@ -12,16 +12,16 @@ import { brandAtlasPalette, hexToRgb, type AtlasToken } from './_mapTheme';
 import { useBrand } from '../../ThemeProvider';
 import { IconButton, StatusDot } from './ui';
 import classes from './AtlasMap.module.css';
-import { productIconLayers } from './iconLayers';
-import { inArea, type MapArea, type MapAreaOfInterest } from './area';
-import { DETAIL_CARD_WIDTH, MapDetailCard } from './MapDetailCard';
-import { MapHoverCard } from './MapHoverCard';
-import { MapDatePicker, toISODate } from './MapDatePicker';
-import { filterSections, SINGLE_SECTION } from './filterSections';
-import { MapFilterPanel } from './MapFilterPanel';
-import { MapSidePanel } from './MapSidePanel';
+import { productIconLayers } from './lib/iconLayers';
+import { inArea, type MapArea, type MapAreaOfInterest } from './lib/area';
+import { DETAIL_CARD_WIDTH, MapDetailCard } from './panels/MapDetailCard';
+import { MapHoverCard } from './panels/MapHoverCard';
+import { MapDatePicker, toISODate } from './panels/MapDatePicker';
+import { filterSections, SINGLE_SECTION } from './lib/filterSections';
+import { MapFilterPanel } from './panels/MapFilterPanel';
+import { MapSidePanel } from './panels/MapSidePanel';
 import type { AtlasMapHandle, MapFeature, MapFeatureKind, MapFilters, MapHeatmap, MapHotspot, MapIconSet, MapLayers, MapViewState } from './types';
-import { useDashboardBlocks, useDashboardSlotId } from './dashboardStubs';
+import { useDashboardBlocks, useDashboardSlotId } from './lib/dashboardStubs';
 
 /** Free CARTO vector basemaps; swap for an Atlas-styled basemap once production's provider is confirmed. */
 const BASEMAP = {

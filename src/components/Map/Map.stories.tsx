@@ -36,7 +36,10 @@ const base = {
   features: combined.features,
   filters: { ...combined.filters!, icon: MapIcon },
   layers: combined.layers,
-  initialViewState: { longitude: 18, latitude: 28, zoom: 2.2 },
+  // Frame the US Gulf Coast energy region (wellpads inland, LNG/facilities on
+  // the coast). Ships live in the Persian Gulf — pan/zoom out to reach them,
+  // or see the DetailCard / AreaOfInterest stories which open there.
+  initialViewState: { longitude: -93.9, latitude: 30.9, zoom: 6 },
   drawAreas: true,
 }
 

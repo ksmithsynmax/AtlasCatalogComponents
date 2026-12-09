@@ -1,8 +1,8 @@
 import { Checkbox, Collapse, SegmentedControl, Switch, Tooltip, UnstyledButton } from '@mantine/core';
 import { ChevronDown, HelpCircle, Sliders04, XClose } from '@untitledui/icons';
 import { useState } from 'react';
-import { IconButton } from './ui';
-import { filterSections } from './filterSections';
+import { IconButton } from '../ui';
+import { filterSections } from '../lib/filterSections';
 import classes from './MapFilterPanel.module.css';
 import type {
   MapDisplaySetting,
@@ -11,7 +11,7 @@ import type {
   MapFilterParent,
   MapFilterSection,
   MapFilters,
-} from './types';
+} from '../types';
 
 export interface MapFilterPanelProps {
   filters: MapFilters;

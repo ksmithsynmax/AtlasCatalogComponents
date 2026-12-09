@@ -1,6 +1,6 @@
 import 'flag-icons/css/flag-icons.min.css';
 import classes from './flag.module.css';
-import type { MapFeature } from './types';
+import type { MapFeature } from '../types';
 
 /** Country name to ISO 3166-1 alpha-2 for the flag-icons set. Flags of convenience, so recognizability only. */
 const FLAG_CODE: Record<string, string> = {

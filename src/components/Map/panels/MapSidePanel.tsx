@@ -1,13 +1,13 @@
 import { UnstyledButton } from '@mantine/core';
 import { ArrowLeft, ChevronDown, Expand01, Trash01 } from '@untitledui/icons';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { IconButton, StatusDot } from './ui';
-import type { MapAreaOfInterest } from './area';
-import { Flag, flagsOf } from './flag';
-import { SatelliteImageViewer } from './SatelliteImageViewer';
+import { IconButton, StatusDot } from '../ui';
+import type { MapAreaOfInterest } from '../lib/area';
+import { Flag, flagsOf } from '../overlays/flag';
+import { SatelliteImageViewer } from '../overlays/SatelliteImageViewer';
 import classes from './MapSidePanel.module.css';
-import { formatCoords } from './coords';
-import type { MapFeature, MapFeatureKind } from './types';
+import { formatCoords } from '../lib/coords';
+import type { MapFeature, MapFeatureKind } from '../types';
 
 const HIDDEN = new Set(['Flag', 'Flags']);
 

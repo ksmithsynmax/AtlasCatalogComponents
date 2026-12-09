@@ -1,12 +1,12 @@
 import { UnstyledButton } from '@mantine/core';
 import { Expand01, XClose } from '@untitledui/icons';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { IconButton, StatusDot } from './ui';
-import { Flag, flagsOf } from './flag';
-import { SatelliteImageViewer } from './SatelliteImageViewer';
+import { IconButton, StatusDot } from '../ui';
+import { Flag, flagsOf } from '../overlays/flag';
+import { SatelliteImageViewer } from '../overlays/SatelliteImageViewer';
 import classes from './MapDetailCard.module.css';
-import { formatCoords } from './coords';
-import type { MapFeature, MapFeatureKind } from './types';
+import { formatCoords } from '../lib/coords';
+import type { MapFeature, MapFeatureKind } from '../types';
 
 const HIDDEN = new Set(['Flag', 'Flags']);
 export const DETAIL_CARD_WIDTH = 280;

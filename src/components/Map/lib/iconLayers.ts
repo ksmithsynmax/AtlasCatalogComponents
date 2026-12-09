@@ -1,6 +1,6 @@
 import { IconLayer, ScatterplotLayer } from '@deck.gl/layers';
-import { hexToRgb } from './_mapTheme';
-import type { MapIcon, MapIconSet } from './types';
+import { hexToRgb } from '../_mapTheme';
+import type { MapIcon, MapIconSet } from '../types';
 
 /** Icons are rasterised at this multiple of their native size so they stay sharp on retina screens. */
 const RASTER_SCALE = 4;

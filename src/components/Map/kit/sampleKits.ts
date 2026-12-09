@@ -9,6 +9,7 @@ import type {
 } from '../types'
 import type { AtlasProduct } from './products'
 import { theiaIcons } from './theiaIcons'
+import { hyperionIcons, vulcanIcons } from './energyIcons'
 import stsImage from '../assets/satellite/ship-to-ship.jpg'
 
 export interface MapKit {
@@ -68,8 +69,8 @@ const pick = <T,>(items: T[], random: () => number) => items[Math.floor(random()
 
 const HORMUZ: Box = { west: 55.6, south: 25.5, east: 57.3, north: 27.0 }
 const GULF_OF_OMAN: Box = { west: 56.4, south: 23.6, east: 59.8, north: 26.2 }
-const HAYNESVILLE: Box = { west: -94.2, south: 31.7, east: -93.2, north: 32.6 }
-const GULF_COAST: Box = { west: -95.4, south: 29.4, east: -92.8, north: 30.6 }
+const HAYNESVILLE: Box = { west: -95.3, south: 30.9, east: -92.2, north: 33.3 }
+const GULF_COAST: Box = { west: -97.0, south: 28.5, east: -90.8, north: 30.7 }
 
 const VESSEL_NAMES = ['Gulf Star', 'Ocean Pearl', 'Sea Falcon', 'Desert Rose', 'Blue Horizon', 'Sea Lotus', 'Eastern Wave']
 const VESSEL_TYPES = ['Tanker', 'Cargo', 'Bulk carrier', 'Tug', 'Unclassified']
@@ -175,9 +176,9 @@ export const sampleMapKits: Record<AtlasProduct, MapKit> = {
   hyperion: {
     initialViewState: { longitude: -93.7, latitude: 32.1, zoom: 7 },
     kinds: {
-      well: { label: 'Wells', color: 'success', radius: 5, description: 'Well pads, producing or waiting on completion.' },
-      rig: { label: 'Rigs', color: 'primary', radius: 6, description: 'Drilling rigs observed in the last 90 days.' },
-      fracCrew: { label: 'Frac crews', color: 'error', radius: 6, description: 'Completion crews on a pad in the last 90 days.' },
+      well: { label: 'Wells', color: 'success', icon: hyperionIcons.well, description: 'Well pads, producing or waiting on completion.' },
+      rig: { label: 'Rigs', color: 'primary', icon: hyperionIcons.rig, description: 'Drilling rigs observed in the last 90 days.' },
+      fracCrew: { label: 'Frac crews', color: 'error', icon: hyperionIcons.fracCrew, description: 'Completion crews on a pad in the last 90 days.' },
     },
     filters: {
       label: 'Map filters',
@@ -210,12 +211,12 @@ export const sampleMapKits: Record<AtlasProduct, MapKit> = {
   vulcan: {
     initialViewState: { longitude: -93.8, latitude: 29.9, zoom: 7 },
     kinds: {
-      lng: { label: 'LNG', color: 'primary', radius: 6, description: 'LNG export terminals.' },
-      gas: { label: 'Natural gas', color: 'accent3', radius: 5, description: 'Gas-fired generation.' },
-      solar: { label: 'Solar', color: 'warning', radius: 5, description: 'Utility-scale solar plants.' },
-      wind: { label: 'Wind', color: 'success', radius: 5, description: 'Onshore wind farms.' },
-      battery: { label: 'Battery', color: 'accent1', radius: 5, description: 'Grid-scale storage.' },
-      datacenter: { label: 'Datacenter', color: 'error', radius: 5, description: 'Power load competing with liquefaction.' },
+      lng: { label: 'LNG', color: 'primary', icon: vulcanIcons.lng, description: 'LNG export terminals.' },
+      gas: { label: 'Natural gas', color: 'accent3', icon: vulcanIcons.gas, description: 'Gas-fired generation.' },
+      solar: { label: 'Solar', color: 'warning', icon: vulcanIcons.solar, description: 'Utility-scale solar plants.' },
+      wind: { label: 'Wind', color: 'success', icon: vulcanIcons.wind, description: 'Onshore wind farms.' },
+      battery: { label: 'Battery', color: 'accent1', icon: vulcanIcons.battery, description: 'Grid-scale storage.' },
+      datacenter: { label: 'Datacenter', color: 'error', icon: vulcanIcons.datacenter, description: 'Power load competing with liquefaction.' },
     },
     filters: {
       label: 'Map filters',

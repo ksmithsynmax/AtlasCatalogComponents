@@ -1,0 +1,56 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+/* A hollow circle and a dashed line to the next card. */
+.rail {
+  --rail-node-top: 16px;
+  --rail-gap: 8px;
+
+  position: relative;
+}
+
+.rail::before {
+  position: absolute;
+  inset-block: calc(var(--rail-node-top) + 5px) calc(-1 * (var(--rail-gap) + var(--rail-node-top)));
+  inset-inline-start: 5px;
+  width: 2px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-text) 50%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  content: '';
+}
+
+.rail[data-last]::before {
+  display: none;
+}
+
+.node {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--rail-node-top);
+  inset-inline-start: 1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid color-mix(in srgb, var(--color-text) 70%, transparent);
+  border-radius: 50%;
+  background-color: var(--color-card);
+}
+
+.body {
+  min-width: 0;
+  container: timelineEntry / inline-size;
+}
