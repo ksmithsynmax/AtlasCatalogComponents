@@ -20,7 +20,18 @@ export default definePreview({
           brand={brand}
           forceColorScheme={colorScheme}
         >
-          <Story />
+          {/* Docs pages draw stories on Storybook's own white page, so each story
+              carries the theme's background and text color itself. */}
+          <div
+            style={{
+              padding: 24,
+              borderRadius: 4,
+              background: 'var(--mantine-color-body)',
+              color: 'var(--mantine-color-text)',
+            }}
+          >
+            <Story />
+          </div>
         </ThemeProvider>
       )
     },
