@@ -28,7 +28,7 @@ export function KpiGroup({ items }: KpiGroupProps) {
   }
 
   return (
-    <SimpleGrid cols={{ base: 2, sm: Math.min(items.length, 4) }} spacing="md">
+    <SimpleGrid cols={{ base: 2, sm: Math.min(items.length, 4) }} spacing={8}>
       {items.map((it, i) => (
         <Kpi key={i} label={it.label} value={it.value} />
       ))}

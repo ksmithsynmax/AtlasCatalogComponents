@@ -326,7 +326,13 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
   })
 
   const cssVariablesResolver: CSSVariablesResolver = () => ({
-    variables: {},
+    // Brand radii for the Map subsystem's CSS modules (Atlas rounded, Editorial
+    // square): `--atlas-radius` for surfaces/cards, `--atlas-button-radius` for
+    // controls. Scheme-independent, so they live in `variables`.
+    variables: {
+      '--atlas-radius': `${radii.card}px`,
+      '--atlas-button-radius': `${radii.button}px`,
+    },
     light: {
       ...tokenVars(light),
       ...atlasAliasVars(light, 'light'),

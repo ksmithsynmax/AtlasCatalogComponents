@@ -7,7 +7,7 @@
   max-width: min(280px, calc(100% - 16px));
   padding: 8px 12px;
   border: 1px solid var(--atlas-card-border);
-  border-radius: var(--mantine-radius-md);
+  border-radius: var(--atlas-radius);
   background-color: var(--atlas-card);
   color: var(--atlas-text);
   box-shadow: var(--mantine-shadow-md);

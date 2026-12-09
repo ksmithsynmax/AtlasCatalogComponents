@@ -7,7 +7,7 @@
   height: 40px;
   padding: 0 11px;
   border: 1px solid var(--atlas-border);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-button-radius);
   background-color: var(--atlas-card);
   color: var(--atlas-text);
   font-size: var(--mantine-font-size-sm);

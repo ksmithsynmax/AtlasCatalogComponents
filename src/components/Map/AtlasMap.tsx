@@ -132,6 +132,8 @@ export interface AtlasMapProps {
   initialSelectedId?: string;
   /** Where the selected feature's details show: the docked side panel, or a compact card over the map. */
   details?: 'panel' | 'card';
+  /** Keeps the side panel docked from the start (with its "Click a feature on the map" empty state) instead of waiting for a selection. Only applies when `details` is `panel`. */
+  dockPanel?: boolean;
   /** Shows the free-draw button for ad hoc areas of interest. Off on reports, where the report area is the area. */
   drawAreas?: boolean;
   /** Areas of interest to start with, e.g. restored from a saved view. */
@@ -167,6 +169,7 @@ export function AtlasMap({
   selectedId,
   initialSelectedId,
   details = 'panel',
+  dockPanel = false,
   drawAreas = true,
   initialAreas,
   embedded = false,
@@ -363,7 +366,7 @@ export function AtlasMap({
   const [hoveredArea, setHoveredArea] = useState<string | null>(null);
   const areas = useMemo(() => withInside(drawn, shown), [drawn, shown]);
   // Chip card on a dashboard map keeps the docked panel, even before a feature is selected.
-  const sidePanel = (dockedChip && (Boolean(slotId) || selected !== null)) || drawn.length > 0;
+  const sidePanel = (dockedChip && (Boolean(slotId) || dockPanel || selected !== null)) || drawn.length > 0;
   const frameRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [rootSize, setRootSize] = useState({ width: 0, height: 0 });

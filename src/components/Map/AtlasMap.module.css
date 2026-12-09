@@ -50,7 +50,7 @@
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--atlas-card-border);
-  border-radius: var(--mantine-radius-md);
+  border-radius: var(--atlas-radius);
   background-color: var(--atlas-background);
 }
 
@@ -68,7 +68,7 @@
   flex-direction: column;
   max-height: calc(100% - 24px);
   border: 1px solid var(--atlas-card-border);
-  border-radius: var(--mantine-radius-md);
+  border-radius: var(--atlas-radius);
   background-color: var(--atlas-card);
   color: var(--atlas-text);
   font-size: var(--mantine-font-size-xs);
@@ -162,7 +162,7 @@
   height: 40px;
   padding: 0 8px 0 12px;
   border: 1px solid var(--atlas-card-border);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-button-radius);
   background-color: var(--atlas-card);
   color: var(--atlas-text);
   font-size: var(--mantine-font-size-xs);
@@ -184,7 +184,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--atlas-border);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-button-radius);
   background-color: var(--atlas-card);
 }
 
@@ -195,7 +195,7 @@
   height: 40px;
   padding: 0;
   border: 1px solid var(--atlas-border);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-button-radius);
   background-color: var(--atlas-card);
   color: var(--atlas-text);
   cursor: pointer;
