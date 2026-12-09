@@ -14,14 +14,16 @@
   "dependencies": {
     "@deck.gl/aggregation-layers": "^9.4.2",
     "@deck.gl/core": "^9.4.2",
+    "@deck.gl/extensions": "^9.4.2",
     "@deck.gl/layers": "^9.4.2",
     "@deck.gl/react": "^9.4.2",
     "@mantine/core": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
     "@mantine/notifications": "^9.9.0",
     "@untitledui/icons": "^0.0.23",
-    "flag-icons": "^7.6.0",
+    "flag-icons": "^7.8.0",
     "maplibre-gl": "^6.21.0",
+    "mediabunny": "^1.66.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-map-gl": "^8.1.3"

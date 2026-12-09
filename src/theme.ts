@@ -296,6 +296,18 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       Paper: { defaultProps: { radius: radii.card } },
       Card: { defaultProps: { radius: radii.card } },
       Button: { defaultProps: { radius: radii.button } },
+      // Inputs (Select, TextInput, …) follow the button radius: square in Editorial.
+      Input: { defaultProps: { radius: radii.button } },
+      // All tooltips follow the design tokens (the arrow inherits the bg).
+      Tooltip: {
+        styles: {
+          tooltip: {
+            '--tooltip-bg': 'var(--atlas-tooltip-bg)',
+            '--tooltip-color': 'var(--atlas-tooltip-color)',
+            border: '1px solid var(--atlas-tooltip-border)',
+          } as React.CSSProperties,
+        },
+      },
     },
     colors: {
       dark: buildDarkTuple(dark),
@@ -332,6 +344,9 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     variables: {
       '--atlas-radius': `${radii.card}px`,
       '--atlas-button-radius': `${radii.button}px`,
+      // Pills and circular controls: fully round in rounded brands, a soft
+      // square in boxy ones (so Editorial isn't razor-sharp).
+      '--atlas-pill-radius': radii.card === 0 ? '6px' : '999px',
     },
     light: {
       ...tokenVars(light),

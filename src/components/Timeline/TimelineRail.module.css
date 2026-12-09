@@ -23,7 +23,7 @@
 
 .rail::before {
   position: absolute;
-  inset-block: calc(var(--rail-node-top) + 5px) calc(-1 * (var(--rail-gap) + var(--rail-node-top)));
+  inset-block: calc(var(--rail-node-top) + 4px) calc(-1 * (var(--rail-gap) + var(--rail-node-top)));
   inset-inline-start: 5px;
   width: 2px;
   background-image: repeating-linear-gradient(
@@ -42,10 +42,10 @@
   position: absolute;
   z-index: 1;
   inset-block-start: var(--rail-node-top);
-  inset-inline-start: 1px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid color-mix(in srgb, var(--color-text) 70%, transparent);
+  inset-inline-start: 2px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--color-text) 70%, transparent);
   border-radius: 50%;
   background-color: var(--color-card);
 }

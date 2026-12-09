@@ -1,0 +1,241 @@
+/*
+ * Only what Mantine props can't express: the map stage, the deck.gl overlay
+ * positioning, the controls grid, the chapters strip and its ticks, and the
+ * narrow-width stacking. Color, spacing and type live in the TSX as Mantine
+ * props + our `token` helper. Colors here use the catalog's --color-* tokens.
+ */
+
+/* The story panel and the last KPI card share a column, so they line up and scale together. */
+.frame {
+  --panel-width: clamp(280px, calc((100% - 24px) / 4), 400px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--kpi-lead), minmax(0, 1fr)) var(--panel-width);
+  gap: 8px;
+  margin: 0;
+}
+
+.frame[data-narrow] .kpis {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  background-color: var(--color-card);
+}
+
+.kpiValue {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.kpiLabel {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--mantine-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width);
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+  outline: none;
+}
+
+.root > aside {
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+}
+
+/* Narrow containers stack the story under the map. The story row flexes so it
+   absorbs the remaining height when the frame has a definite (percentage) height,
+   rather than leaving an empty gap below it; with a content-sized frame it still
+   collapses to the story's own height. */
+.root[data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+  /* Map gets a fixed height; the story flows below it so the whole list is readable
+     and the page scrolls, instead of a tiny scroll slot inside a short frame. */
+  grid-template-rows: var(--stage-height) auto;
+}
+
+.root[data-narrow] > aside {
+  overflow: visible;
+}
+
+/* Story panel turned off: the map takes the full width. */
+.root[data-no-story] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.root[data-narrow][data-no-story] {
+  grid-template-rows: var(--stage-height);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  background-color: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: var(--mantine-font-size-sm);
+  text-align: center;
+}
+
+/* The map card: the map on top, the controls docked under it. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  background-color: var(--color-card);
+}
+
+/* `isolation` keeps the basemap (z-index -1) above this background. */
+.map {
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  min-height: 0;
+  background-color: var(--color-background);
+}
+
+.mapWash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+/* Camera control, so it sits on the map rather than with the playback controls. */
+.follow {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+}
+
+.controls {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  color: var(--color-text);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.status {
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status b {
+  font-weight: 600;
+}
+
+.controlRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.controlRow > * {
+  flex-shrink: 0;
+}
+
+/* Play is the one obvious action, so it's filled and larger than the skip buttons. */
+.play {
+  margin-inline: 4px;
+}
+
+.play svg {
+  /* The play triangle's optical center sits left of its box. */
+  translate: 1px 0;
+}
+
+.play svg:has(rect) {
+  translate: none;
+}
+
+.clock {
+  margin-inline-start: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider {
+  margin: 2px 4px 8px;
+}
+
+/* Sits on the slider's track width: one segment per chapter, one tick per stop. */
+.strip {
+  position: relative;
+  height: 10px;
+  margin: 4px 4px 2px;
+}
+
+.segment {
+  position: absolute;
+  inset-block: 3px;
+  padding: 0;
+  border: 0;
+  border-inline-end: 2px solid var(--color-card);
+  border-radius: 2px;
+  background-color: var(--segment-color);
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.segment:hover,
+.segment[data-active] {
+  opacity: 1;
+}
+
+.tick {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px var(--color-card);
+  pointer-events: none;
+}
+
+.speed {
+  margin-inline-start: auto;
+}

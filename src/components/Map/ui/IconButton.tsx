@@ -1,6 +1,5 @@
 import { ActionIcon, Tooltip, type FloatingPosition } from '@mantine/core';
 import type { ReactNode } from 'react';
-import { ATLAS_RADIUS_FULL } from '../_mapTheme';
 import classes from './IconButton.module.css';
 
 export interface IconButtonProps {
@@ -38,7 +37,8 @@ export function IconButton({
         variant={pressed ? 'filled' : 'transparent'}
         color={pressed ? 'primary' : undefined}
         size={size}
-        radius={round ? ATLAS_RADIUS_FULL : 'sm'}
+        radius="sm"
+        style={round ? { borderRadius: 'var(--atlas-pill-radius)' } : undefined}
         className={pressed ? undefined : classes.button}
         data-round={round || undefined}
         aria-label={label}
