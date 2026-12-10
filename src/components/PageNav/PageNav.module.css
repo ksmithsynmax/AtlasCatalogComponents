@@ -1,0 +1,20 @@
+/* Rail item: a bare, left-aligned button. The number sits above the
+   uppercase label. Hover lifts the whole item slightly; the active accent and
+   colors are set inline (driven by tokens) in the component. */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  width: 100%;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  opacity: 0.85;
+}
+
+.item:hover {
+  opacity: 1;
+}

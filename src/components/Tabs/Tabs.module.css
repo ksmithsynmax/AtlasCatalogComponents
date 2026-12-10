@@ -1,0 +1,23 @@
+/* Atlas pill tabs: each tab is an outlined, rounded chip. Inactive tabs use a
+   neutral border + secondary text; the active tab switches to the primary token
+   (teal) for border + text with a faint primary tint. Driven entirely by tokens
+   so Brand / color scheme restyle it. The `button.` prefixes raise specificity
+   above Mantine's own pills rules. */
+.atlasTab {
+  border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+button.atlasTab:hover {
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+button.atlasTab[data-active],
+button.atlasTab[data-active]:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}

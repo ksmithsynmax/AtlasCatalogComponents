@@ -1,0 +1,6 @@
+/* Subtle variant: on hover only the text shifts (to the primary-hover token);
+   the background stays transparent (its `--button-hover` is set to transparent
+   on the root), so no hover fill appears. */
+.subtle:hover {
+  color: var(--atlas-primary-hover);
+}

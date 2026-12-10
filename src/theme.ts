@@ -351,6 +351,10 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     light: {
       ...tokenVars(light),
       ...atlasAliasVars(light, 'light'),
+      // Filled-button label: white in light mode (the white `card` token), the
+      // page background in dark mode — a crisp high-contrast label on the
+      // bright `primary` fill either way.
+      '--button-filled-label': light.card,
       '--mantine-color-body': light.background,
       '--mantine-color-text': light.text,
       '--mantine-color-dimmed': light.textSecondary,
@@ -361,6 +365,7 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     dark: {
       ...tokenVars(dark),
       ...atlasAliasVars(dark, 'dark'),
+      '--button-filled-label': dark.background,
       '--mantine-color-body': dark.background,
       '--mantine-color-text': dark.text,
       '--mantine-color-dimmed': dark.textSecondary,
