@@ -1,1 +1,1 @@
-export { AreaOfInterest } from './AreaOfInterest'
+export { AreaOfInterest, type AreaOfInterestProps } from './AreaOfInterest'

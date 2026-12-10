@@ -430,7 +430,7 @@ function HeaderControls({
 }
 
 function PanelHeader(props: HeaderProps) {
-  const { category, title, description, logo, onEditCategory, onEditTitle, onEditDescription } = props
+  const { category, title, description, logo, publishedLabel, onEditCategory, onEditTitle, onEditDescription } = props
   const state = useHeaderControls(props)
   const { editable, isCollapsed, currentImage } = state
 
@@ -476,7 +476,23 @@ function PanelHeader(props: HeaderProps) {
             )}
           </Group>
 
-          <HeaderControls state={state} />
+          <Group gap={8} align="center" wrap="nowrap">
+            {publishedLabel && (
+              <Box
+                style={{
+                  border: '1px solid var(--mantine-color-default-border)',
+                  borderRadius: 'var(--atlas-pill-radius)',
+                  padding: '2px 10px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <Text fz="xs" c={token.textSecondary}>
+                  {publishedLabel}
+                </Text>
+              </Box>
+            )}
+            <HeaderControls state={state} />
+          </Group>
         </Group>
 
         {/* Body + footer: hidden when collapsed */}

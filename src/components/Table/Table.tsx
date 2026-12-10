@@ -194,13 +194,9 @@ function BuilderTable({
         <MantineTable.Thead style={{ backgroundColor: STRIP_BG }}>
           <MantineTable.Tr>
             <MantineTable.Th style={{ width: 44 }} aria-label="Row actions" />
-            {columns.map((col, i) => {
-              const isLast = i === columns.length - 1
+            {columns.map((col) => {
               return (
-                <MantineTable.Th
-                  key={col.key}
-                  style={isLast ? { width: '100%' } : { whiteSpace: 'nowrap' }}
-                >
+                <MantineTable.Th key={col.key} style={{ whiteSpace: 'nowrap' }}>
                   <Group gap={6} wrap="nowrap">
                     <Text fz="sm" fw={500} c={token.textSecondary} style={{ whiteSpace: 'nowrap' }}>
                       {col.label}

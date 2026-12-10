@@ -14,6 +14,15 @@ const combined = combineMapKits(['theia', 'hyperion', 'vulcan'])
 
 const noop = () => {}
 
+export interface AreaOfInterestProps {
+  /**
+   * Show the editing affordances — the Header's pencils / branding / background
+   * menu and the Section's title / subtitle pencils. Defaults to `false` (a
+   * clean read view).
+   */
+  editable?: boolean
+}
+
 /**
  * Area of Interest — the first Atlas template. It composes the catalog
  * components into a starting page: the {@link Header} up top, then a
@@ -22,15 +31,19 @@ const noop = () => {}
  * driven by our tokens, so toggling Brand / color scheme restyles the whole
  * template at once.
  */
-export function AreaOfInterest() {
+export function AreaOfInterest({ editable = false }: AreaOfInterestProps) {
   const { brand } = useBrand()
   // Atlas spaces components 8px apart; Editorial keeps its roomier rhythm.
   const componentGap = brand === 'atlas' ? 8 : 'md'
+  // Section shows its pencils only when edit handlers are supplied.
+  const sectionEdit = editable
+    ? { onEditTitle: noop, onEditSubtitle: noop, onOpenMenu: noop }
+    : {}
   return (
     <Box bg={token.background} p="md" style={{ minHeight: '100%' }}>
       <Stack gap={componentGap}>
         <Header
-          editable
+          editable={editable}
           category="Atlas · Area of interest"
           title="Untitled area"
           description="Bottom line up front. Name a strait, port, basin or corridor in chat and Atlas replaces this with what's happening there and why it matters."
@@ -42,9 +55,7 @@ export function AreaOfInterest() {
         <Section
           title="Area overview"
           subtitle="Headline numbers and the area map."
-          onEditTitle={noop}
-          onEditSubtitle={noop}
-          onOpenMenu={noop}
+          {...sectionEdit}
         >
           <Stack gap={componentGap}>
             <KpiGroup
