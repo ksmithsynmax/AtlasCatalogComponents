@@ -1,7 +1,6 @@
 import { Button as MantineButton, type ButtonProps as MantineButtonProps } from '@mantine/core'
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 import { useBrand } from '../../ThemeProvider'
-import classes from './Button.module.css'
 
 /**
  * Mantine's `Button` styling props (`variant`, `size`, `color`, `leftSection`,
@@ -11,20 +10,25 @@ import classes from './Button.module.css'
 export type ButtonProps = MantineButtonProps & ComponentPropsWithoutRef<'button'>
 
 const BD = 'calc(0.0625rem * var(--mantine-scale)) solid'
+/** Hover feedback: overlay this much of a tint color on the resting fill. */
+const HOVER_TINT = '8%'
 
 /**
  * Button — a thin wrapper over Mantine's `Button`, styled per brand from our
- * tokens (so toggling Brand / color scheme restyles it):
+ * tokens (so toggling Brand / color scheme restyles it). Both brands follow one
+ * pattern, driven by a brand **accent** — Atlas = the teal `primary` token,
+ * Editorial = the monochrome `text` token:
  *
- * - **Atlas** drives all variants from the teal `primary` token. The filled
- *   label uses `--button-filled-label` (white in light, the page background in
- *   dark) for a crisp, high-contrast label on the bright fill.
- * - **Editorial** is monochrome, driven by the near-black / near-white `text`
- *   token: filled is a solid `text` block, outline is a hairline `default-border`
- *   with `text` label, and subtle is a faint `text`-tinted fill with `text` label.
+ * - **filled** — a solid accent block; the label uses `--button-filled-label`
+ *   (white in light, the page background in dark) for crisp contrast.
+ * - **outline** — an accent border + label over a transparent fill.
+ * - **subtle** — an accent label; Atlas rests transparent, Editorial rests on a
+ *   white (`card`) fill behind a hairline neutral border.
  *
- * Colors are applied through Mantine's `--button-*` vars so hover states keep
- * working. A starting point; pass any Mantine `Button` prop and we'll iterate.
+ * Every variant uses the same hover: an 8% tint overlaid on its resting fill
+ * (toward the label on the dark filled surface, toward the accent elsewhere),
+ * so all six brand × variant states feel identical in light and dark. Applied
+ * through Mantine's `--button-*` vars so the `:hover` rule keeps working.
  */
 export function Button({ className, ...props }: ButtonProps) {
   const { brand } = useBrand()
@@ -33,53 +37,43 @@ export function Button({ className, ...props }: ButtonProps) {
   const variant = props.variant ?? 'filled'
   const isFilled = variant === 'filled'
   const isOutline = variant === 'outline'
-  const isSubtle = variant === 'subtle'
+
+  // Brand accent: Atlas = teal `primary`, Editorial = monochrome `text`.
+  const accent = editorial ? 'var(--color-text)' : 'var(--color-primary)'
 
   const vars = () => {
     const root: Record<string, string> = {}
-    // Subtle (both brands): no hover fill — only the text shifts (`.subtle:hover`).
-    if (isSubtle) root['--button-hover'] = 'transparent'
 
-    if (editorial) {
-      if (isFilled) {
-        // Solid `text` block; hover lifts slightly toward the page background.
-        root['--button-bg'] = 'var(--color-text)'
-        root['--button-hover'] = 'color-mix(in srgb, var(--color-text) 85%, var(--color-background))'
-        root['--button-bd'] = `${BD} transparent`
-      } else if (isOutline) {
-        // Hairline neutral border with a `text` label (not the `primary` color).
-        root['--button-color'] = 'var(--color-text)'
-        root['--button-bd'] = `${BD} var(--mantine-color-default-border)`
-      } else if (isSubtle) {
-        root['--button-color'] = 'var(--color-text)'
-      }
+    if (isFilled) {
+      // Solid accent block; hover overlays the tint toward the (light) label,
+      // lightening the fill a touch since it's already dark/saturated.
+      root['--button-bg'] = accent
+      root['--button-bd'] = `${BD} transparent`
+      root['--button-hover'] = `color-mix(in srgb, var(--button-filled-label) ${HOVER_TINT}, ${accent})`
+    } else if (isOutline) {
+      // Accent border + label; hover overlays the accent tint on the transparent fill.
+      root['--button-color'] = accent
+      root['--button-bd'] = `${BD} ${accent}`
+      root['--button-hover'] = `color-mix(in srgb, ${accent} ${HOVER_TINT}, transparent)`
+    } else {
+      // Subtle: accent label, no accent border. Atlas rests transparent;
+      // Editorial rests on a white `card` fill behind a hairline neutral border.
+      // Hover overlays the same accent tint on whichever resting fill applies.
+      const rest = editorial ? 'var(--color-card)' : 'transparent'
+      root['--button-color'] = accent
+      root['--button-bg'] = rest
+      root['--button-bd'] = `${BD} ${editorial ? 'var(--mantine-color-default-border)' : 'transparent'}`
+      root['--button-hover'] = `color-mix(in srgb, ${accent} ${HOVER_TINT}, ${rest})`
     }
+
     return { root } as {
       root: Partial<Record<'--button-bg' | '--button-hover' | '--button-color' | '--button-bd', string>>
     }
   }
 
-  const styles: { root?: CSSProperties; label?: CSSProperties } = {}
+  const styles: { label?: CSSProperties } = {}
   // Filled label: crisp on the bright fill (white / page background).
   if (isFilled) styles.label = { color: 'var(--button-filled-label)' }
-  // Editorial subtle: a faint resting fill tinted from the `text` token.
-  if (editorial && isSubtle) {
-    styles.root = { backgroundColor: 'color-mix(in srgb, var(--color-text) 6%, var(--color-background))' }
-  }
 
-  return (
-    <MantineButton
-      autoContrast={false}
-      vars={vars}
-      styles={styles}
-      // Atlas subtle gets the text-only hover shift; Editorial subtle keeps its
-      // faint fill, so it opts out of the primary-tinted hover color.
-      className={
-        [isSubtle && !editorial ? classes.subtle : '', className ?? '']
-          .filter(Boolean)
-          .join(' ') || undefined
-      }
-      {...props}
-    />
-  )
+  return <MantineButton autoContrast={false} vars={vars} styles={styles} className={className} {...props} />
 }

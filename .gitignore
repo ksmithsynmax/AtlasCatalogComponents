@@ -28,3 +28,6 @@ storybook-static
 
 # Figma scratch exports
 .figma-tmp/
+
+# Local Netlify folder
+.netlify

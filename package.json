@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "netlify:dev": "npx -y netlify-cli dev",
+    "netlify:deploy": "npx -y netlify-cli deploy --build --prod"
   },
   "dependencies": {
     "@deck.gl/aggregation-layers": "^9.4.2",

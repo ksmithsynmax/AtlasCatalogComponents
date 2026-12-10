@@ -1,4 +1,9 @@
 import { theiaIcons } from '../../Map/kit/theiaIcons'
+import hormuzSingleShip from './images/hormuz-single-ship.jpg'
+import omanSingleShip from './images/oman-single-ship.png'
+import spoofTwoVessels from './images/spoof-two-vessels.jpg'
+import stsTwoTankers from './images/sts-two-tankers.jpg'
+import aisUnderway from './images/ais-underway.jpg'
 import { SYNMAX_MARK_PATH, SYNMAX_WORDMARK_PATHS } from '../lib/synmaxMark'
 import { bearing, distanceKm, formatCoords } from '../lib/track'
 import type { ActivityReportConfig } from '../export/report/activityReport'
@@ -90,12 +95,34 @@ const track: TrackPoint[] = Array.from({ length: 24 * 4 + 1 }, (_, i) => {
 /** No reception gaps: the dark window has known (satellite) positions, drawn as a dark run. */
 const gaps: TrackGap[] = []
 
-/** A satellite-looking placeholder image for a stop. */
-const shot = (seed: string) => ({
-  url: `https://picsum.photos/seed/${seed}/640/360`,
-  caption: 'Satellite image',
-  source: 'Sample imagery',
-})
+/** Satellite captures bundled with the catalog, on-theme for the track's stops. */
+const IMAGERY = {
+  hormuz: {
+    url: hormuzSingleShip,
+    caption: 'Tanker imaged in the strait',
+    source: 'Satellite imagery',
+  },
+  omanDark: {
+    url: omanSingleShip,
+    caption: 'Vessel holding in the gulf',
+    source: 'Satellite imagery',
+  },
+  omanSpoof: {
+    url: spoofTwoVessels,
+    caption: 'Imaged here, broadcasting elsewhere',
+    source: 'Satellite imagery',
+  },
+  sts: {
+    url: stsTwoTankers,
+    caption: 'Two tankers alongside, ship-to-ship',
+    source: 'Satellite imagery',
+  },
+  omanAis: {
+    url: aisUnderway,
+    caption: 'Underway and broadcasting again',
+    source: 'Satellite imagery',
+  },
+} as const
 
 const stopAt = (day: number) => {
   const { lon, lat } = waypointAt(day)
@@ -112,7 +139,7 @@ const stops: PlaybackStop[] = [
     title: 'Dark detection',
     detail: 'Imaged in the strait with no matching AIS broadcast.',
     place: 'Strait of Hormuz',
-    image: shot('hormuz-dark'),
+    image: IMAGERY.hormuz,
   },
   {
     id: 'det-2',
@@ -123,7 +150,7 @@ const stops: PlaybackStop[] = [
     title: 'Dark detection',
     detail: 'Still dark two days later, now in the Gulf of Oman.',
     place: 'Gulf of Oman',
-    image: shot('oman-dark'),
+    image: IMAGERY.omanDark,
   },
   {
     id: 'det-3',
@@ -134,7 +161,7 @@ const stops: PlaybackStop[] = [
     title: 'Spoofing ship',
     detail: 'AIS resumes, but broadcasts a position far from where it was imaged.',
     place: 'Gulf of Oman',
-    image: shot('oman-spoof'),
+    image: IMAGERY.omanSpoof,
   },
   {
     id: 'det-4',
@@ -145,7 +172,7 @@ const stops: PlaybackStop[] = [
     title: 'Ship-to-ship transfer',
     detail: 'Alongside a second vessel for roughly six hours.',
     place: 'Arabian Sea',
-    image: shot('arabian-sts'),
+    image: IMAGERY.sts,
   },
   {
     id: 'det-5',
@@ -156,7 +183,7 @@ const stops: PlaybackStop[] = [
     title: 'AIS resumed',
     detail: 'Broadcasting a genuine position again, heading back toward Hormuz.',
     place: 'Gulf of Oman',
-    image: shot('oman-ais'),
+    image: IMAGERY.omanAis,
   },
 ]
 

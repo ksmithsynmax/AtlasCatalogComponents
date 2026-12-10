@@ -1,0 +1,11 @@
+[build]
+  command = "npm run build-storybook"
+  publish = "storybook-static"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The password gate runs at the edge in front of the static Storybook build.
+# The function registers its own path ("/*") via `export const config` in
+# netlify/edge-functions/gate.ts. Set PROTOTYPE_PASSWORD in the Netlify site's
+# environment variables (Site settings -> Environment variables).
