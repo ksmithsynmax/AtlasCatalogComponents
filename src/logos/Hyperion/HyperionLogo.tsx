@@ -11,8 +11,6 @@ const HYPERION_GREEN = '#00E96C'
 export function HyperionLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      width="794"
-      height="83"
       viewBox="0 0 794 83"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

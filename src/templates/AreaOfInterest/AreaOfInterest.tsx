@@ -1,4 +1,4 @@
-import { Box, Stack, Text } from '@mantine/core'
+import { Box, Stack } from '@mantine/core'
 import { useBrand } from '../../ThemeProvider'
 import { Header } from '../../components/Header'
 import { KpiGroup } from '../../components/Kpi'
@@ -13,18 +13,6 @@ import { token } from '../../theme'
 const combined = combineMapKits(['theia', 'hyperion', 'vulcan'])
 
 const noop = () => {}
-
-/** SYNMAX Intelligence lockup used in the template header. */
-const Logo = (
-  <Stack gap={1}>
-    <Text fw={700} fz="lg" lh={1} c={token.text} style={{ letterSpacing: '0.04em' }}>
-      SYNMAX
-    </Text>
-    <Text fz={9} lh={1} c={token.textSecondary} style={{ letterSpacing: '0.34em' }}>
-      INTELLIGENCE
-    </Text>
-  </Stack>
-)
 
 /**
  * Area of Interest — the first Atlas template. It composes the catalog
@@ -42,17 +30,13 @@ export function AreaOfInterest() {
     <Box bg={token.background} p="md" style={{ minHeight: '100%' }}>
       <Stack gap={componentGap}>
         <Header
-          logo={Logo}
+          editable
           category="Atlas · Area of interest"
           title="Untitled area"
           description="Bottom line up front. Name a strait, port, basin or corridor in chat and Atlas replaces this with what's happening there and why it matters."
           onEditCategory={noop}
           onEditTitle={noop}
           onEditDescription={noop}
-          onAddPage={noop}
-          onOpenMenu={noop}
-          onOpenBrandMenu={noop}
-          onToggleCollapse={noop}
         />
 
         <Section

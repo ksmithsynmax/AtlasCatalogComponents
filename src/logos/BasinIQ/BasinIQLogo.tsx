@@ -11,8 +11,6 @@ const BASINIQ_LIME = '#C6E95D'
 export function BasinIQLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      width="703"
-      height="83"
       viewBox="0 0 703 83"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

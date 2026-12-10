@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Header } from './Header'
+import { headerImages } from './headerImages'
 
 const meta = {
   title: 'Components/Header',
@@ -19,8 +20,23 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Clean read view — the published header with no authoring chrome. */
 export const Default: Story = {}
 
+// Collapse and background now work in both variants (Atlas panel + Editorial
+// hero), so these follow the Brand toolbar like every other story.
 export const Collapsed: Story = {
   args: { collapsed: true },
+}
+
+export const WithBackground: Story = {
+  args: { image: headerImages.hormuz },
+}
+
+/**
+ * Edit state: field pencils, the branding dropdown, and the background-image
+ * menu all appear.
+ */
+export const Editable: Story = {
+  args: { editable: true },
 }
