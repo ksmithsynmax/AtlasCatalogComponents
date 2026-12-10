@@ -11,5 +11,8 @@ export default defineMain({
     "@storybook/addon-a11y",
     "@storybook/addon-docs"
   ],
-  "framework": "@storybook/react-vite"
+  "framework": "@storybook/react-vite",
+  // Left-nav section order. "Logos" is reserved on top for stories added later;
+  // "*" catches anything not listed so it falls in after these.
+  "storySorts": [{ order: ['Logos', 'Theme', 'Components', 'Charts', 'Templates', '*'] }]
 });

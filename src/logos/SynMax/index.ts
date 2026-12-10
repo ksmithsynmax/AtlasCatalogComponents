@@ -1,0 +1,1 @@
+export { SynMaxLogo } from './SynMaxLogo'

@@ -1,0 +1,1 @@
+export { TheiaLogo } from './TheiaLogo'

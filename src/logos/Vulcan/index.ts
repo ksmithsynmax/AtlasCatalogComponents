@@ -1,0 +1,1 @@
+export { VulcanLogo } from './VulcanLogo'

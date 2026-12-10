@@ -1,0 +1,1 @@
+export { HyperionLogo } from './HyperionLogo'

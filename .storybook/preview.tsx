@@ -65,6 +65,8 @@ export default definePreview({
     },
   },
   parameters: {
+    // Left-nav section order lives in .storybook/main.ts (`storySorts`), which is
+    // the Storybook 11 home for it — the old preview `options.storySort` is ignored.
     controls: {
       matchers: {
         color: /(background|color)$/i,
