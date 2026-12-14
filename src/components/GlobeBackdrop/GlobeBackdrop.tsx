@@ -36,9 +36,11 @@ export function GlobeBackdrop({
     const canvas = canvasRef.current
     if (!canvas) return
 
+    // Colors come straight from the active theme's palette tokens — no literals.
+    // (These custom properties are always set by the brand theme, so no fallback.)
     const cs = getComputedStyle(canvas)
-    const dotColor = cs.getPropertyValue('--color-text-secondary').trim() || '#97A1AE'
-    const arcColor = cs.getPropertyValue('--color-primary').trim() || '#1F4E9A'
+    const dotColor = cs.getPropertyValue('--color-text-secondary').trim()
+    const arcColor = cs.getPropertyValue('--color-primary').trim()
 
     const still =
       typeof window.matchMedia === 'function' &&
@@ -205,6 +207,9 @@ export function GlobeBackdrop({
         height: '100%',
         pointerEvents: 'none',
         opacity,
+        // Not a palette color — this is a CSS mask alpha ramp (opaque → cut) that
+        // fades the canvas out toward the bottom. `#000` is the mask's "keep"
+        // channel, it never paints a visible color.
         WebkitMaskImage: 'linear-gradient(#000 72%, transparent)',
         maskImage: 'linear-gradient(#000 72%, transparent)',
         ...style,
