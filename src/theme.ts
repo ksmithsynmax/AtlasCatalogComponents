@@ -324,6 +324,8 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       },
       // Inputs (Select, TextInput, …) follow the button radius: square in Editorial.
       Input: { defaultProps: { radius: radii.button } },
+      // Dropdown surfaces (menus) follow the card radius: square in Editorial.
+      Menu: { defaultProps: { radius: radii.card } },
       // All tooltips follow the design tokens (the arrow inherits the bg).
       Tooltip: {
         styles: {

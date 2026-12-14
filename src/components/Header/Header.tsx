@@ -20,11 +20,15 @@ import {
   Edit05,
   Globe01,
   Image01,
+  Menu02,
+  Moon01,
   Plus,
+  Sun,
   Trash01,
   Upload01,
   XClose,
 } from '@untitledui/icons'
+import { useMediaQuery } from '@mantine/hooks'
 import { useBrand } from '../../ThemeProvider'
 import { brands, token } from '../../theme'
 import { headerImageLibrary, type HeaderImage } from './headerImages'
@@ -99,6 +103,14 @@ export interface HeaderProps {
   showPages?: boolean
   /** Fired when the "Add page" button is pressed (in addition to the Header's own state). */
   onAddPage?: () => void
+
+  /**
+   * Report page list used **only** by the Editorial hero's mobile menu (where
+   * the left `SideNav` rail is collapsed into a hamburger). Independent of
+   * `pages` so it never affects the Atlas panel's tabs. Omit when there's a
+   * single page / nothing to navigate.
+   */
+  navPages?: HeaderPage[]
 }
 
 /**
@@ -700,6 +712,26 @@ function PanelHeader(props: HeaderProps) {
   const { category, title, description, logo, publishedLabel, onEditCategory, onEditTitle, onEditDescription } = props
   const state = useHeaderControls(props)
   const { editable, isCollapsed, currentImage } = state
+  const { colorScheme, toggleColorScheme } = useBrand()
+  const isMobile = useMediaQuery(MOBILE_QUERY)
+
+  // The prepared/valid-until pill. On desktop it stays on the top row (no wrap);
+  // on mobile it drops to its own line below the logo so it can't overflow — the
+  // text is allowed to wrap and the border only hugs the content.
+  const publishedPill = publishedLabel ? (
+    <Box
+      style={{
+        border: '1px solid var(--mantine-color-default-border)',
+        borderRadius: 'var(--atlas-pill-radius)',
+        padding: '2px 10px',
+        ...(isMobile ? { display: 'inline-block', maxWidth: '100%' } : { whiteSpace: 'nowrap' }),
+      }}
+    >
+      <Text ff="monospace" fz={10} fw={500} c={token.textSecondary}>
+        {publishedLabel}
+      </Text>
+    </Box>
+  ) : null
 
   return (
     <Paper
@@ -744,23 +776,30 @@ function PanelHeader(props: HeaderProps) {
           </Group>
 
           <Group gap={8} align="center" wrap="nowrap">
-            {publishedLabel && (
-              <Box
-                style={{
-                  border: '1px solid var(--mantine-color-default-border)',
-                  borderRadius: 'var(--atlas-pill-radius)',
-                  padding: '2px 10px',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <Text ff="monospace" fz={10} fw={500} c={token.textSecondary}>
-                  {publishedLabel}
-                </Text>
-              </Box>
-            )}
+            {!isMobile && publishedPill}
+            {/* Dark-mode toggle — a compact icon button matching the panel's
+                other controls, kept in the always-visible row so it works even
+                when the header is collapsed. Parity with the Editorial hero. */}
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label="Toggle dark mode"
+              aria-pressed={colorScheme === 'dark'}
+              onClick={toggleColorScheme}
+            >
+              {colorScheme === 'dark' ? (
+                <Moon01 size={16} color={token.textSecondary} />
+              ) : (
+                <Sun size={16} color={token.textSecondary} />
+              )}
+            </ActionIcon>
             <HeaderControls state={state} />
           </Group>
         </Group>
+
+        {/* Mobile: the pill lives on its own line so it never overflows the row. */}
+        {isMobile && publishedPill && <Box mt={8}>{publishedPill}</Box>}
 
         {/* Body + footer: hidden when collapsed */}
         {!isCollapsed && (
@@ -853,6 +892,90 @@ const HERO_SWITCH_STYLES = {
   },
 } as const
 
+/** Below this width the hero collapses its rail + actions into one menu. */
+const MOBILE_QUERY = '(max-width: 600px)'
+
+/**
+ * Mobile hero menu: on narrow screens the page links, the action buttons
+ * (scoring / help), and the dark-mode toggle all collapse into a single
+ * hamburger. Page links scroll to their section; the dark-mode row flips the
+ * theme in place. Colors come from the palette tokens.
+ */
+function HeroMobileMenu({
+  pages,
+  scoringLabel,
+  helpLabel,
+  colorScheme,
+  toggleColorScheme,
+}: {
+  pages?: HeaderPage[]
+  scoringLabel: string
+  helpLabel: string
+  colorScheme: 'light' | 'dark'
+  toggleColorScheme: () => void
+}) {
+  const scrollTo = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  return (
+    <Menu position="bottom-end" width={220} withinPortal>
+      <Menu.Target>
+        <ActionIcon
+          size={48}
+          aria-label="Menu"
+          styles={{
+            root: {
+              backgroundColor: token.background,
+              borderColor: 'var(--mantine-color-default-border)',
+              borderWidth: 1,
+              borderStyle: 'solid',
+              color: token.text,
+              borderRadius: 'var(--atlas-button-radius)',
+            },
+          }}
+        >
+          <Menu02 width={20} height={20} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {pages && pages.length > 1 && (
+          <>
+            <Menu.Label>Pages</Menu.Label>
+            {pages.map((p, i) => (
+              <Menu.Item key={p.id} onClick={() => scrollTo(p.id)}>
+                <Text ff="monospace" fz={12} fw={500} tt="uppercase" style={{ letterSpacing: '0.08em' }}>
+                  {`${String(i + 1).padStart(2, '0')}  ${p.label}`}
+                </Text>
+              </Menu.Item>
+            ))}
+            <Menu.Divider />
+          </>
+        )}
+        <Menu.Item>{scoringLabel}</Menu.Item>
+        <Menu.Item>{helpLabel}</Menu.Item>
+        <Menu.Divider />
+        <Menu.Item
+          closeMenuOnClick={false}
+          onClick={toggleColorScheme}
+          leftSection={colorScheme === 'dark' ? <Moon01 width={16} height={16} /> : <Sun width={16} height={16} />}
+          rightSection={
+            <Switch
+              size="sm"
+              checked={colorScheme === 'dark'}
+              withThumbIndicator={false}
+              readOnly
+              tabIndex={-1}
+              aria-hidden
+              style={{ pointerEvents: 'none' }}
+            />
+          }
+        >
+          Dark mode
+        </Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  )
+}
+
 function HeroHeader(props: HeaderProps) {
   const {
     category,
@@ -867,8 +990,10 @@ function HeroHeader(props: HeaderProps) {
     onEditCategory,
     onEditTitle,
     onEditDescription,
+    navPages,
   } = props
   const { colorScheme, toggleColorScheme } = useBrand()
+  const isMobile = useMediaQuery(MOBILE_QUERY)
   const state = useHeaderControls(props)
   const { isCollapsed, currentImage } = state
 
@@ -935,28 +1060,47 @@ function HeroHeader(props: HeaderProps) {
                 </Text>
                 {editable && <EditButton label="Edit category" onClick={onEditCategory} />}
               </Group>
-              <Group gap="md" align="center" wrap="nowrap">
-                <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
-                  {scoringLabel}
-                </Button>
-                <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
-                  {helpLabel}
-                </Button>
-                <Group gap={12} align="center" wrap="nowrap">
-                  <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
-                    Dark mode
-                  </Text>
-                  <Switch
-                    size="lg"
-                    checked={colorScheme === 'dark'}
-                    onChange={toggleColorScheme}
-                    withThumbIndicator={false}
-                    styles={HERO_SWITCH_STYLES}
-                    aria-label="Toggle dark mode"
+              {/* Mobile (< 600px): the actions + dark-mode + page links collapse
+                  into one hamburger menu. Desktop/tablet: the inline cluster.
+                  `marginLeft: auto` keeps it pinned right even when it wraps onto
+                  its own line on narrower (tablet) widths — flex-wrap applies
+                  `space-between` per line, which would otherwise left-align a
+                  lone wrapped item. */}
+              {isMobile ? (
+                <Group gap={6} align="center" wrap="nowrap" style={{ marginLeft: 'auto' }}>
+                  <HeroMobileMenu
+                    pages={navPages}
+                    scoringLabel={scoringLabel}
+                    helpLabel={helpLabel}
+                    colorScheme={colorScheme}
+                    toggleColorScheme={toggleColorScheme}
                   />
+                  <HeaderControls state={state} />
                 </Group>
-                <HeaderControls state={state} />
-              </Group>
+              ) : (
+                <Group gap="md" align="center" wrap="nowrap" style={{ marginLeft: 'auto' }}>
+                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
+                    {scoringLabel}
+                  </Button>
+                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
+                    {helpLabel}
+                  </Button>
+                  <Group gap={12} align="center" wrap="nowrap">
+                    <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
+                      Dark mode
+                    </Text>
+                    <Switch
+                      size="lg"
+                      checked={colorScheme === 'dark'}
+                      onChange={toggleColorScheme}
+                      withThumbIndicator={false}
+                      styles={HERO_SWITCH_STYLES}
+                      aria-label="Toggle dark mode"
+                    />
+                  </Group>
+                  <HeaderControls state={state} />
+                </Group>
+              )}
             </Group>
 
             {/* Logo + published */}

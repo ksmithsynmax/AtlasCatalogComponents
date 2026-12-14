@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ActionIcon, Box, Group, Stack, Text } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { Edit05, Plus } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { brands } from '../../theme'
@@ -342,6 +343,22 @@ export function SideNavReport({ pages, header, editable = false, onEditPageLabel
   const topId = pages[0]?.id
   const scrollToTop = () =>
     document.getElementById(topId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  // On mobile the left rail is dropped entirely — navigation moves into the
+  // hero's hamburger menu (see `HeroMobileMenu`). Sections stack full-width.
+  const isMobile = useMediaQuery('(max-width: 600px)')
+  if (isMobile) {
+    return (
+      <>
+        {pages.map((page, i) => (
+          <Box key={page.id} id={page.id} component="section">
+            {i === 0 && header}
+            {page.content}
+          </Box>
+        ))}
+      </>
+    )
+  }
 
   return (
     <>

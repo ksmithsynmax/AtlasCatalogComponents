@@ -68,6 +68,26 @@ export interface TableProps {
 const STRIP_BG = 'color-mix(in srgb, var(--color-text) 4%, var(--color-card))'
 const BORDER = 'var(--mantine-color-default-border)'
 
+/** Per-column minimum before a table scrolls horizontally instead of squishing. */
+const MIN_COLUMN_WIDTH = 160
+/** Width of the leading row-actions column when present. */
+const ROW_ACTIONS_WIDTH = 44
+
+/**
+ * The min table width that triggers horizontal scroll (via
+ * `Table.ScrollContainer`) once the viewport is narrower than the content.
+ */
+function tableMinWidth(columnCount: number, hasRowActions: boolean): number {
+  return columnCount * MIN_COLUMN_WIDTH + (hasRowActions ? ROW_ACTIONS_WIDTH : 0)
+}
+
+/** Slim, muted horizontal scrollbar shared by both table variants.
+ *  Thumb/track colors live in Table.module.css (`.scroll`). */
+const SCROLLBAR_PROPS = {
+  scrollbarSize: 6,
+  className: classes.scroll,
+} as const
+
 /** Em dash for empty cells. */
 const isEmpty = (v: ReactNode) => v === undefined || v === null || v === ''
 
@@ -201,7 +221,11 @@ function BuilderTable({
       </Group>
 
       {/* Grid — scrolls horizontally when the columns + controls exceed the card */}
-      <MantineTable.ScrollContainer minWidth={0} style={{ borderTop: `1px solid ${BORDER}` }}>
+      <MantineTable.ScrollContainer
+        minWidth={tableMinWidth(columns.length, true)}
+        style={{ borderTop: `1px solid ${BORDER}` }}
+        {...SCROLLBAR_PROPS}
+      >
         <MantineTable
           withRowBorders
           borderColor={BORDER}
@@ -403,18 +427,22 @@ function ReportTable({
         )}
       </Box>
 
-      <MantineTable
-        withRowBorders
-        borderColor={BORDER}
-        verticalSpacing="md"
-        horizontalSpacing="lg"
+      <MantineTable.ScrollContainer
+        minWidth={tableMinWidth(columns.length, showRowActions)}
         mt="md"
-        layout="auto"
-        style={{
-          borderTop: `1px solid ${BORDER}`,
-          borderBottom: `1px solid ${BORDER}`,
-        }}
+        {...SCROLLBAR_PROPS}
       >
+        <MantineTable
+          withRowBorders
+          borderColor={BORDER}
+          verticalSpacing="md"
+          horizontalSpacing="lg"
+          layout="auto"
+          style={{
+            borderTop: `1px solid ${BORDER}`,
+            borderBottom: `1px solid ${BORDER}`,
+          }}
+        >
         <MantineTable.Thead>
           <MantineTable.Tr>
             {showRowActions && <MantineTable.Th style={{ width: 44 }} aria-label="Row actions" />}
@@ -511,7 +539,8 @@ function ReportTable({
             </MantineTable.Tr>
           ))}
         </MantineTable.Tbody>
-      </MantineTable>
+        </MantineTable>
+      </MantineTable.ScrollContainer>
 
       {/* Footer / pagination — padded to match the heading and cell text. */}
       {(rowRangeLabel || onPrevious || onNext) && (

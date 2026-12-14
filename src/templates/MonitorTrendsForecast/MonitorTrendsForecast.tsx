@@ -185,6 +185,7 @@ export function MonitorTrendsForecast({
     <Header
       editable={editable}
       showPages
+      navPages={pages.map((p) => ({ id: p.id, label: p.label }))}
       onAddPage={noop}
       category={category}
       title={title}

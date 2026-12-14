@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Box, Group, SimpleGrid, Text, useComputedColorScheme } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { useBrand } from '../../ThemeProvider'
 import { brands } from '../../theme'
 import { Kpi, KpiEditButton } from './Kpi'
@@ -59,8 +60,19 @@ function KpiBand({ items, onEditItem }: KpiGroupProps) {
   const surface = opposite.card
   const fg = opposite.text
 
+  // Desktop/tablet: one contiguous horizontal band. Mobile (< 600px): wrap into
+  // a 2-up grid so the cells don't cramp (a single KPI stays full-width).
+  const isMobile = useMediaQuery('(max-width: 600px)')
+  const containerStyle: CSSProperties = isMobile
+    ? {
+        display: 'grid',
+        gridTemplateColumns: items.length > 1 ? 'repeat(2, 1fr)' : '1fr',
+        gap: 4,
+      }
+    : { display: 'flex', gap: 4 }
+
   return (
-    <Box style={{ display: 'flex', gap: 4 }}>
+    <Box style={containerStyle}>
       {items.map((it, i) => (
         <Box
           key={i}

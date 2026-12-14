@@ -10,3 +10,14 @@
 .cell:focus-within .editButton {
   opacity: 1;
 }
+
+/* Slim, muted horizontal scrollbar for responsive tables (overrides Mantine's
+   default chunky scrollbar). Track is transparent; thumb is a faint tint of the
+   text token so it stays discoverable without drawing attention. */
+.scroll :global(.mantine-ScrollArea-scrollbar) {
+  background: transparent;
+}
+
+.scroll :global(.mantine-ScrollArea-thumb) {
+  background: color-mix(in srgb, var(--color-text) 20%, transparent);
+}
