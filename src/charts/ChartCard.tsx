@@ -15,8 +15,9 @@ export interface ChartCardProps {
   title: string
   /** Series key shown under the header. Omit for charts that don't need one. */
   legend?: ChartLegendItem[]
-  /** Height of the chart body in px (the plot area only, not the chrome). */
-  height?: number
+  /** Height of the chart body in px (the plot area only, not the chrome). Pass
+   *  `'auto'` to let the body size to its content (e.g. a table/matrix). */
+  height?: number | 'auto'
   /** When true, shows a pencil next to the title and each legend label (edit state). */
   editable?: boolean
   /** The chart — typically a Recharts `<ResponsiveContainer>`. */
@@ -73,7 +74,7 @@ export function ChartCard({ title, legend, height = 264, editable = false, child
           </Group>
         )}
 
-        <Box pt={12} h={height}>
+        <Box pt={12} h={height === 'auto' ? undefined : height}>
           {children}
         </Box>
       </Stack>

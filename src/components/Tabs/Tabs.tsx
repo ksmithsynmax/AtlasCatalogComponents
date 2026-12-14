@@ -32,7 +32,8 @@ export interface TabsProps {
  *
  * - **Atlas** renders outlined pill tabs: a neutral border + secondary text,
  *   with the active tab switching to the `primary` token for its border + text.
- * - **Editorial** keeps the underline tabs (active indicator in `primary`).
+ * - **Editorial** renders boxed/segmented tabs: detached square boxes (card fill +
+ *   hairline border), the active one a solid monochrome block with an inverted label.
  *
  * Pass `orientation="vertical"` to stack the tabs in a column instead of a row.
  * A starting point; the panel/content wiring can come later as we iterate.
@@ -53,9 +54,10 @@ export function Tabs({
       defaultValue={defaultValue ?? items[0]?.value}
       onChange={onChange}
       orientation={orientation}
-      // Atlas uses pill chips; Editorial keeps the default underline.
-      variant={atlas ? 'pills' : 'default'}
-      classNames={atlas ? { tab: classes.atlasTab } : undefined}
+      // Both brands use pill chips; the per-brand class drives the look (Atlas =
+      // rounded outline, Editorial = boxed/segmented).
+      variant="pills"
+      classNames={{ tab: atlas ? classes.atlasTab : classes.editorialTab }}
     >
       <MantineTabs.List>
         {items.map((it) => (

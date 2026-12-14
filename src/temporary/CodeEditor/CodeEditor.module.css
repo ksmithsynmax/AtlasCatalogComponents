@@ -1,0 +1,9 @@
+/* The highlighted layer mirrors the textarea's scroll position; its own
+   scrollbars are hidden so only the textarea's show. */
+.highlight {
+  scrollbar-width: none;
+}
+
+.highlight::-webkit-scrollbar {
+  display: none;
+}

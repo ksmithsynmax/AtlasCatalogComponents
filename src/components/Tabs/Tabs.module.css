@@ -21,3 +21,29 @@ button.atlasTab[data-active]:hover {
   color: var(--color-primary);
   background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
+
+/* Editorial boxed/segmented tabs: detached square boxes. Inactive tabs are a card
+   fill + hairline neutral border + monochrome text; the active tab is a solid
+   monochrome block (the `text` token) with an inverted label (`--button-filled-label`
+   = white in light, page background in dark). Token-driven, so Brand / scheme restyle. */
+.editorialTab {
+  border: calc(0.0625rem * var(--mantine-scale)) solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font-weight: 500;
+  /* Match the Editorial 48px control height (like the brand's buttons). */
+  height: 48px;
+  padding-inline: 20px;
+}
+
+button.editorialTab:hover {
+  background-color: color-mix(in srgb, var(--color-text) 6%, var(--color-card));
+}
+
+button.editorialTab[data-active],
+button.editorialTab[data-active]:hover {
+  background-color: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--button-filled-label);
+}
