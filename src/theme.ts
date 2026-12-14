@@ -276,12 +276,23 @@ const themeCache = new Map<BrandId, BrandTheme>()
  * differ between light and dark (primary, maritime, success, warning) use
  * `virtualColor` to swap the exact value per scheme.
  */
+/**
+ * Font stacks. Web fonts are avoided, so these are system stacks. Editorial
+ * follows the SynMax "Briefing" skill's sans; Atlas keeps its existing system
+ * sans. Both brands share the skill's mono stack for labels/dates/IDs/rail text.
+ */
+const EDITORIAL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const SKILL_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+const ATLAS_SANS =
+  '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif'
+
 export function createBrandTheme(brand: BrandId): BrandTheme {
   const cached = themeCache.get(brand)
   if (cached) return cached
 
   const { light, dark } = brands[brand].colors
   const { radii } = brands[brand]
+  const isEditorial = brand === 'editorial'
 
   const theme = createTheme({
     primaryColor: 'primary',
@@ -289,13 +300,28 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
     defaultRadius: 'md',
     // `xxs` isn't a Mantine default; the Map's pills and captions use it.
     fontSizes: { xxs: '0.625rem' },
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif',
+    // Editorial pins the Briefing skill's sans; Atlas keeps its existing system
+    // sans. Both brands share the skill's mono stack so `ff="monospace"` labels
+    // (header category/date, rail text, table figures) render consistently.
+    fontFamily: isEditorial ? EDITORIAL_SANS : ATLAS_SANS,
+    fontFamilyMonospace: SKILL_MONO,
     components: {
       // Theme-driven radii: surfaces use `card`, buttons use `button`
       Paper: { defaultProps: { radius: radii.card } },
       Card: { defaultProps: { radius: radii.card } },
-      Button: { defaultProps: { radius: radii.button } },
+      Button: {
+        defaultProps: { radius: radii.button },
+        // Editorial follows the Briefing skill's 48px control height; padding
+        // scales with it so labels stay vertically centred.
+        ...(isEditorial && {
+          vars: () => ({
+            root: {
+              '--button-height': '48px',
+              '--button-padding-x': '20px',
+            },
+          }),
+        }),
+      },
       // Inputs (Select, TextInput, …) follow the button radius: square in Editorial.
       Input: { defaultProps: { radius: radii.button } },
       // All tooltips follow the design tokens (the arrow inherits the bg).

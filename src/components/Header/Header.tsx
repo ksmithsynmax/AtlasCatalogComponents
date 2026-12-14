@@ -11,8 +11,6 @@ import {
   Text,
   Title,
   UnstyledButton,
-  useComputedColorScheme,
-  useMantineColorScheme,
 } from '@mantine/core'
 import {
   Check,
@@ -20,6 +18,7 @@ import {
   ChevronUp,
   DotsHorizontal,
   Edit05,
+  Globe01,
   Image01,
   Plus,
   Trash01,
@@ -30,6 +29,7 @@ import { useBrand } from '../../ThemeProvider'
 import { brands, token } from '../../theme'
 import { headerImageLibrary, type HeaderImage } from './headerImages'
 import { logos } from '../../logos/logos'
+import { GlobeBackdrop } from '../GlobeBackdrop'
 
 export type { HeaderImage } from './headerImages'
 
@@ -393,6 +393,12 @@ function BrandLogoMenu({ state, height = 22 }: { state: HeaderControlsState; hei
   )
 }
 
+/**
+ * Sentinel radio value for the brand default (no image) in the Background image
+ * menu. Chosen to never collide with a real image `id`.
+ */
+const DEFAULT_BACKGROUND = '__default__'
+
 /** Collapse toggle + "Background image" menu, shared by both header variants. */
 function HeaderControls({
   state,
@@ -403,6 +409,12 @@ function HeaderControls({
 }) {
   const { editable, isCollapsed, toggleCollapse, currentImage, changeImage, imageLibrary, uploadRef, onUpload } =
     state
+  const { brand } = useBrand()
+  // The "no image" default differs by brand: Editorial falls back to the
+  // animated globe backdrop, Atlas to its empty panel. Listing it as a
+  // selectable item lets the user switch back after picking an image.
+  const isEditorial = brand === 'editorial'
+  const defaultLabel = isEditorial ? 'Animated globe (default)' : 'No background (default)'
   return (
     <Group
       gap={2}
@@ -442,11 +454,39 @@ function HeaderControls({
             <Menu.Sub.Dropdown>
               {imageLibrary.length > 0 && (
                 <Menu.RadioGroup
-                  value={currentImage?.id ?? null}
+                  value={currentImage?.id ?? DEFAULT_BACKGROUND}
                   onChange={(id) =>
-                    changeImage(imageLibrary.find((item) => item.id === id) ?? null)
+                    changeImage(
+                      id === DEFAULT_BACKGROUND
+                        ? null
+                        : imageLibrary.find((item) => item.id === id) ?? null,
+                    )
                   }
                 >
+                  {/* The brand default (globe / none) — selecting it reverts to
+                      the starting backdrop. */}
+                  <Menu.RadioItem
+                    value={DEFAULT_BACKGROUND}
+                    closeMenuOnClick
+                    rightSection={
+                      <Box
+                        style={{
+                          width: 44,
+                          height: 26,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: 4,
+                          backgroundColor: token.card,
+                          color: token.textSecondary,
+                        }}
+                      >
+                        <Globe01 size={16} />
+                      </Box>
+                    }
+                  >
+                    {defaultLabel}
+                  </Menu.RadioItem>
                   {imageLibrary.map((item) => (
                     <Menu.RadioItem
                       key={item.id ?? item.src}
@@ -713,7 +753,7 @@ function PanelHeader(props: HeaderProps) {
                   whiteSpace: 'nowrap',
                 }}
               >
-                <Text fz="xs" c={token.textSecondary}>
+                <Text ff="monospace" fz={10} fw={500} c={token.textSecondary}>
                   {publishedLabel}
                 </Text>
               </Box>
@@ -728,11 +768,12 @@ function PanelHeader(props: HeaderProps) {
             <Stack gap={6} mt="lg">
               <Group gap={6} align="center" wrap="nowrap">
                 <Text
+                  ff="monospace"
                   tt="uppercase"
-                  fw={700}
-                  fz="sm"
+                  fw={500}
+                  fz={10}
                   c={token.primary}
-                  style={{ letterSpacing: '0.05em' }}
+                  style={{ letterSpacing: '0.1em' }}
                 >
                   {category}
                 </Text>
@@ -770,15 +811,18 @@ function PanelHeader(props: HeaderProps) {
 /* Hero variant (full-width brief)                                     */
 /* ------------------------------------------------------------------ */
 
-const META_STYLE = { letterSpacing: '0.14em' as const }
+// Matches the Section eyebrow's tracking (`KICKER_STYLE`, 0.1em) so the hero
+// mono labels read identically to the section mono labels.
+const META_STYLE = { letterSpacing: '0.1em' as const }
 
 /**
- * Editorial hero buttons: transparent fill, thin muted border (derived from
- * tokens), `text` label, square corners (from the brand radius).
+ * Editorial hero buttons: solid page-background fill (so a background image
+ * can't bleed through), thin muted border (derived from tokens), `text` label,
+ * square corners (from the brand radius).
  */
 const HERO_BUTTON_STYLES = {
   root: {
-    backgroundColor: 'transparent',
+    backgroundColor: token.background,
     borderColor: 'var(--mantine-color-default-border)',
     color: token.text,
   },
@@ -786,14 +830,22 @@ const HERO_BUTTON_STYLES = {
 
 /**
  * Boxy dark-mode switch: square track with a `text`-colored border and a
- * square `text` thumb, transparent in both states.
+ * square `text` thumb. Solid page-background fill so a background image can't
+ * bleed through behind the track.
  */
 const HERO_SWITCH_STYLES = {
+  // Match the 48px control height of the hero buttons (mockup: 88×48 track,
+  // 36px square thumb). The size vars live on the track so they override the
+  // `size="lg"` vars set on the root and still cascade to the thumb (keeping
+  // the checked-position math correct).
   track: {
-    backgroundColor: 'transparent',
+    '--switch-height': '48px',
+    '--switch-width': '88px',
+    '--switch-thumb-size': '36px',
+    backgroundColor: token.background,
     border: `1.5px solid ${token.text}`,
     borderRadius: 2,
-  },
+  } as React.CSSProperties,
   thumb: {
     backgroundColor: token.text,
     borderColor: token.text,
@@ -816,8 +868,7 @@ function HeroHeader(props: HeaderProps) {
     onEditTitle,
     onEditDescription,
   } = props
-  const { toggleColorScheme } = useMantineColorScheme()
-  const colorScheme = useComputedColorScheme('dark')
+  const { colorScheme, toggleColorScheme } = useBrand()
   const state = useHeaderControls(props)
   const { isCollapsed, currentImage } = state
 
@@ -837,6 +888,10 @@ function HeroHeader(props: HeaderProps) {
         }),
       }}
     >
+      {/* Default backdrop: the animated dotted-globe. Only when no image is set
+          — the Background image control overrides it. */}
+      {!currentImage && !isCollapsed && <GlobeBackdrop />}
+
       {/* Full-bleed readability scrim: only when an image is set */}
       {currentImage && (
         <Box
@@ -871,11 +926,11 @@ function HeroHeader(props: HeaderProps) {
             <HeaderControls state={state} />
           </Group>
         ) : (
-          <Stack gap={28}>
+          <Stack gap={20}>
             {/* Meta bar */}
             <Group justify="space-between" align="center" wrap="wrap">
               <Group gap={6} align="center" wrap="nowrap">
-                <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
+                <Text ff="monospace" tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={META_STYLE}>
                   {category}
                 </Text>
                 {editable && <EditButton label="Edit category" onClick={onEditCategory} />}
@@ -908,7 +963,7 @@ function HeroHeader(props: HeaderProps) {
             <Group justify="space-between" align="flex-end" wrap="wrap">
               {logo ?? <BrandLogoMenu state={state} height={32} />}
               {publishedLabel && (
-                <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
+                <Text ff="monospace" tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={META_STYLE}>
                   {publishedLabel}
                 </Text>
               )}
@@ -940,7 +995,7 @@ function HeroHeader(props: HeaderProps) {
 
             {/* Lead paragraph */}
             <Group gap={6} align="flex-start" wrap="nowrap" maw={640}>
-              <Text c={token.textSecondary}>{description}</Text>
+              <Text fz={16} c={token.textSecondary}>{description}</Text>
               {editable && <EditButton label="Edit description" onClick={onEditDescription} />}
             </Group>
           </Stack>

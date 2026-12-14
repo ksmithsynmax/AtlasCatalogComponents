@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { ActionIcon, Box, Stack, Text } from '@mantine/core'
-import { Plus } from '@untitledui/icons'
+import { ActionIcon, Box, Group, Stack, Text } from '@mantine/core'
+import { Edit05, Plus } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { brands } from '../../theme'
 import classes from './SideNav.module.css'
@@ -41,6 +41,12 @@ export interface SideNavProps {
    * reorder arrows). Defaults to `false` — a clean read view.
    */
   editable?: boolean
+  /**
+   * Rename handler for a page. When set (and `editable`), each page label shows
+   * a pencil; the handler receives the item's `value`. The pencil marks the
+   * title as editable — wiring the actual rename is the host's job.
+   */
+  onEditLabel?: (value: string) => void
 }
 
 /**
@@ -79,6 +85,26 @@ const RAIL_COLORS: RailColors = {
 }
 
 /**
+ * The rail's inline rename pencil. Shown next to a page label in edit mode; it
+ * marks the title as editable (wiring the rename is the host's job). `color`
+ * keeps it legible on the near-black rail.
+ */
+function RailEditButton({ label, onEdit, color }: { label: string; onEdit: () => void; color: string }) {
+  return (
+    <ActionIcon
+      variant="transparent"
+      size="sm"
+      aria-label={label}
+      onClick={onEdit}
+      className={classes.iconBtn}
+      style={{ color, alignSelf: 'center', marginInlineEnd: 8 }}
+    >
+      <Edit05 width={14} height={14} color={color} />
+    </ActionIcon>
+  )
+}
+
+/**
  * SideNav — page-level navigation for a report: a vertical, numbered left rail.
  * This is Editorial-only chrome (Atlas navigates via `Tabs` in its header), so
  * it always renders the near-black Editorial rail (see `RAIL_COLORS`).
@@ -98,6 +124,7 @@ export function SideNav({
   onAddPage,
   scrollToSection = false,
   editable = false,
+  onEditLabel,
 }: SideNavProps) {
   const { brand } = useBrand()
   const colors = RAIL_COLORS
@@ -132,28 +159,41 @@ export function SideNav({
         <Stack gap={4}>
           {items.map((it, i) => {
             const isActive = it.value === active
+            const showPencil = editable && Boolean(onEditLabel)
             return (
-              <button
-                key={it.value}
-                type="button"
-                onClick={() => select(it.value)}
-                className={classes.item}
-                // 4px inset accent bar on the active page (no layout shift).
-                style={{ boxShadow: isActive ? `inset 4px 0 0 0 ${colors.accent}` : undefined }}
-              >
-                <Text ff="monospace" fz={12} fw={500} style={{ color: colors.fgMuted, letterSpacing: '0.08em' }}>
-                  {String(i + 1).padStart(2, '0')}
-                </Text>
-                <Text
-                  ff="monospace"
-                  fz={13}
-                  fw={600}
-                  tt="uppercase"
-                  style={{ color: colors.fg, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}
+              <Group key={it.value} gap={0} align="stretch" wrap="nowrap">
+                <button
+                  type="button"
+                  onClick={() => select(it.value)}
+                  className={classes.item}
+                  // 4px inset accent bar on the active page (no layout shift).
+                  style={{
+                    boxShadow: isActive ? `inset 4px 0 0 0 ${colors.accent}` : undefined,
+                    flex: 1,
+                    minWidth: 0,
+                  }}
                 >
-                  {it.label}
-                </Text>
-              </button>
+                  <Text ff="monospace" fz={12} fw={500} style={{ color: colors.fgMuted, letterSpacing: '0.08em' }}>
+                    {String(i + 1).padStart(2, '0')}
+                  </Text>
+                  <Text
+                    ff="monospace"
+                    fz={13}
+                    fw={600}
+                    tt="uppercase"
+                    style={{ color: colors.fg, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}
+                  >
+                    {it.label}
+                  </Text>
+                </button>
+                {showPencil && (
+                  <RailEditButton
+                    label={`Rename ${it.label}`}
+                    color={colors.fgMuted}
+                    onEdit={() => onEditLabel?.(it.value)}
+                  />
+                )}
+              </Group>
             )
           })}
         </Stack>
@@ -187,6 +227,11 @@ export interface SideNavSectionProps {
    * returns the reader to the top of the report. Omit for a label-only rail.
    */
   onBackToTop?: () => void
+  /**
+   * Rename handler. When set, the section label shows a pencil marking the
+   * title as editable (wiring the rename is the host's job).
+   */
+  onEditLabel?: () => void
 }
 
 /**
@@ -195,7 +240,7 @@ export interface SideNavSectionProps {
  * control, so the reader always knows where they are and can jump back up. Pair
  * it with `SideNav` (on the first section) to build a scrolling report.
  */
-export function SideNavSection({ index, label, onBackToTop }: SideNavSectionProps) {
+export function SideNavSection({ index, label, onBackToTop, onEditLabel }: SideNavSectionProps) {
   const { brand } = useBrand()
   const colors = RAIL_COLORS
 
@@ -214,15 +259,29 @@ export function SideNavSection({ index, label, onBackToTop }: SideNavSectionProp
           <Text ff="monospace" fz={12} fw={500} style={{ color: colors.fgMuted, letterSpacing: '0.08em' }}>
             {String(index).padStart(2, '0')}
           </Text>
-          <Text
-            ff="monospace"
-            fz={13}
-            fw={600}
-            tt="uppercase"
-            style={{ color: colors.fg, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}
-          >
-            {label}
-          </Text>
+          <Group gap={6} align="center" wrap="nowrap">
+            <Text
+              ff="monospace"
+              fz={13}
+              fw={600}
+              tt="uppercase"
+              style={{ color: colors.fg, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}
+            >
+              {label}
+            </Text>
+            {onEditLabel && (
+              <ActionIcon
+                variant="transparent"
+                size="sm"
+                aria-label={`Rename ${label}`}
+                onClick={onEditLabel}
+                className={classes.iconBtn}
+                style={{ color: colors.fgMuted }}
+              >
+                <Edit05 width={14} height={14} color={colors.fgMuted} />
+              </ActionIcon>
+            )}
+          </Group>
         </Stack>
         {onBackToTop && (
           <ActionIcon
@@ -260,6 +319,14 @@ export interface SideNavReportProps {
    * beside the full rail — typically the report `Header`.
    */
   header?: ReactNode
+  /**
+   * Edit state: each page title in the rail shows a rename pencil (and the
+   * full rail shows its drag handle). The pencil marks the title as editable;
+   * wiring the rename is the host's job. Defaults to `false`.
+   */
+  editable?: boolean
+  /** Rename handler; receives the page `id`. Only used when `editable`. */
+  onEditPageLabel?: (id: string) => void
 }
 
 /**
@@ -271,7 +338,7 @@ export interface SideNavReportProps {
  * gaps) so the rail is continuous. Render it inside a full-bleed, unpadded
  * container so the rail touches the left edge.
  */
-export function SideNavReport({ pages, header }: SideNavReportProps) {
+export function SideNavReport({ pages, header, editable = false, onEditPageLabel }: SideNavReportProps) {
   const topId = pages[0]?.id
   const scrollToTop = () =>
     document.getElementById(topId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -286,9 +353,19 @@ export function SideNavReport({ pages, header }: SideNavReportProps) {
           style={{ display: 'flex', alignItems: 'stretch' }}
         >
           {i === 0 ? (
-            <SideNav items={pages.map((p) => ({ value: p.id, label: p.label }))} scrollToSection />
+            <SideNav
+              items={pages.map((p) => ({ value: p.id, label: p.label }))}
+              scrollToSection
+              editable={editable}
+              onEditLabel={editable && onEditPageLabel ? onEditPageLabel : undefined}
+            />
           ) : (
-            <SideNavSection index={i + 1} label={page.label} onBackToTop={scrollToTop} />
+            <SideNavSection
+              index={i + 1}
+              label={page.label}
+              onBackToTop={scrollToTop}
+              onEditLabel={editable && onEditPageLabel ? () => onEditPageLabel(page.id) : undefined}
+            />
           )}
           <Box style={{ flex: 1, minWidth: 0 }}>
             {i === 0 && header}

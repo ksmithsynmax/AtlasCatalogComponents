@@ -159,7 +159,7 @@ export function AreaOfInterest({
   // Editorial: a full-bleed report with the rail pinned flush to the left edge.
   return (
     <Box bg={token.background} style={{ minHeight: '100%' }}>
-      <SideNavReport pages={pages} header={header} />
+      <SideNavReport pages={pages} header={header} editable={editable} onEditPageLabel={editable ? noop : undefined} />
     </Box>
   )
 }

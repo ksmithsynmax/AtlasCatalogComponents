@@ -27,7 +27,8 @@ export interface SectionProps {
 }
 
 const BORDER = 'var(--mantine-color-default-border)'
-const KICKER_STYLE = { letterSpacing: '0.14em' as const }
+// Editorial section eyebrow: the Briefing skill's mono label spacing (`.sx-lb`).
+const KICKER_STYLE = { letterSpacing: '0.1em' as const }
 
 /**
  * A titled container that holds another component. Its layout follows the
@@ -175,11 +176,11 @@ function EditorialSection({
     <Box w="100%" bg={token.background} px={{ base: 'lg', sm: 40 }} py={{ base: 'lg', sm: 32 }}>
       {(hasTitle || hasSubtitle || action || onOpenMenu) && (
         <Group justify="space-between" align="flex-end" wrap="nowrap" mb={28}>
-          <Stack gap={10}>
+          <Stack gap={6}>
             {hasSubtitle && (
               <Group gap={10} align="center" wrap="nowrap">
-                <Box w={7} h={7} bg={token.primary} style={{ flex: 'none' }} aria-hidden />
-                <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={KICKER_STYLE}>
+                <Box w={8} h={8} bg={token.primary} style={{ flex: 'none' }} aria-hidden />
+                <Text ff="monospace" tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={KICKER_STYLE}>
                   {subtitle}
                 </Text>
                 {onEditSubtitle && (

@@ -123,7 +123,8 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: var(--mantine-radius-sm);
+  /* Brand-aware: square (0) in Editorial, rounded in Atlas. */
+  border-radius: var(--atlas-radius);
   background-color: var(--atlas-background);
 }
 

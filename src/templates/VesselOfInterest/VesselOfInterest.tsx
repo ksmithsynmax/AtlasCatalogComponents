@@ -118,6 +118,8 @@ export function VesselOfInterest({
       <SideNavReport
         pages={[{ id: 'voi-overview', label: 'Overview', content: overviewSection }]}
         header={header}
+        editable={editable}
+        onEditPageLabel={editable ? noop : undefined}
       />
     </Box>
   )

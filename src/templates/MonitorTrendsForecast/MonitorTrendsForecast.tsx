@@ -140,7 +140,7 @@ export function MonitorTrendsForecast({
     : {}
 
   // Content pieces, shared by both layouts so nothing is duplicated.
-  const kpiGroup = <KpiGroup items={kpis} />
+  const kpiGroup = <KpiGroup items={kpis} onEditItem={editable ? noop : undefined} />
   const charts = (
     <SimpleGrid cols={{ base: 1, md: 2 }} spacing={componentGap}>
       <TimeSeriesChart title="Chart" height={300} editable={editable} />
@@ -219,7 +219,7 @@ export function MonitorTrendsForecast({
   // Editorial: a full-bleed report with the rail pinned flush to the left edge.
   return (
     <Box bg={token.background} style={{ minHeight: '100%' }}>
-      <SideNavReport pages={pages} header={header} />
+      <SideNavReport pages={pages} header={header} editable={editable} onEditPageLabel={editable ? noop : undefined} />
     </Box>
   )
 }

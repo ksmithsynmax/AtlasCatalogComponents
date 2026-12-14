@@ -1,6 +1,7 @@
 import { ActionIcon, Box, Group, Paper, Stack, Text } from '@mantine/core'
 import { DotsGrid, DotsHorizontal } from '@untitledui/icons'
 import type { ReactNode } from 'react'
+import { useBrand } from '../ThemeProvider'
 import { EditPencil } from './chartEditable'
 
 /** One legend entry: a swatch color (usually from `seriesColor()`) and its label. */
@@ -31,8 +32,11 @@ const onCard = (percent: number) => `color-mix(in srgb, var(--color-text) ${perc
  * so it restyles with the brand (card color, border, radius) and scheme.
  */
 export function ChartCard({ title, legend, height = 264, editable = false, children }: ChartCardProps) {
+  // Editorial is a flat, borderless surface; Atlas keeps the bordered card.
+  const { brand } = useBrand()
+  const withBorder = brand !== 'editorial'
   return (
-    <Paper withBorder bg="var(--color-card)" p={16}>
+    <Paper withBorder={withBorder} bg="var(--color-card)" p={16}>
       <Stack gap={0}>
         <Group justify="space-between" align="center" wrap="nowrap" pb={12}>
           <Group gap={8} align="center" wrap="nowrap" miw={0}>

@@ -76,5 +76,20 @@ export default definePreview({
         date: /Date$/i,
       },
     },
+    // Device presets for the Viewport toolbar (the phone icon). Sizes line up
+    // with the responsive breakpoints used in the components (phone < 600,
+    // tablet 600–1024, desktop ≥ 1024). Pick one from the toolbar to preview a
+    // story at that width; "Reset" returns to the fluid full-width canvas.
+    viewport: {
+      options: {
+        mobile: { name: 'Mobile (390px)', styles: { width: '390px', height: '844px' } },
+        tablet: { name: 'Tablet (820px)', styles: { width: '820px', height: '1180px' } },
+        desktop: { name: 'Desktop (1440px)', styles: { width: '1440px', height: '900px' } },
+      },
+    },
+  },
+  // Start on the fluid full-width canvas; switch sizes from the toolbar.
+  initialGlobals: {
+    viewport: { value: undefined, isRotated: false },
   },
 })
