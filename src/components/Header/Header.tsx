@@ -6,6 +6,7 @@ import {
   Group,
   Menu,
   Paper,
+  SimpleGrid,
   Stack,
   Switch,
   Text,
@@ -43,6 +44,12 @@ export interface HeaderPage {
   label: string
 }
 
+/** One labelled column in the hero's "How scoring works" card. */
+export interface ScoringSection {
+  label: string
+  body: string
+}
+
 const DEFAULT_PAGES: HeaderPage[] = [{ id: 'page-1', label: 'Page 1' }]
 
 /* ------------------------------------------------------------------ */
@@ -66,6 +73,10 @@ export interface HeaderProps {
   /** Secondary action labels (hero). */
   scoringLabel?: string
   helpLabel?: string
+  /** Heading of the "How scoring works" card (hero). */
+  scoringTitle?: string
+  /** Column sections shown in the "How scoring works" card (hero). */
+  scoringSections?: ScoringSection[]
 
   /** Whether the card is collapsed (panel). Omit `onToggleCollapse` to let the Header manage this itself. */
   collapsed?: boolean
@@ -881,6 +892,10 @@ const HERO_SWITCH_STYLES = {
     '--switch-height': '48px',
     '--switch-width': '88px',
     '--switch-thumb-size': '36px',
+    // Match the thumb's horizontal inset to its vertical gap so the thumb sits
+    // evenly in the track: (height − 2×border − thumb) / 2 = (48 − 3 − 36) / 2 = 4.5px.
+    // (Mantine's `lg` default is only 3px, which left the right side tighter.)
+    '--switch-track-label-padding': '4.5px',
     backgroundColor: token.background,
     border: `1.5px solid ${token.text}`,
     borderRadius: 2,
@@ -907,12 +922,14 @@ function HeroMobileMenu({
   helpLabel,
   colorScheme,
   toggleColorScheme,
+  onScoring,
 }: {
   pages?: HeaderPage[]
   scoringLabel: string
   helpLabel: string
   colorScheme: 'light' | 'dark'
   toggleColorScheme: () => void
+  onScoring?: () => void
 }) {
   const scrollTo = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -950,7 +967,7 @@ function HeroMobileMenu({
             <Menu.Divider />
           </>
         )}
-        <Menu.Item>{scoringLabel}</Menu.Item>
+        <Menu.Item onClick={onScoring}>{scoringLabel}</Menu.Item>
         <Menu.Item>{helpLabel}</Menu.Item>
         <Menu.Divider />
         <Menu.Item
@@ -976,6 +993,90 @@ function HeroMobileMenu({
   )
 }
 
+/** Default copy for the "How scoring works" card. */
+const DEFAULT_SCORING_SECTIONS: ScoringSection[] = [
+  {
+    label: 'Merging',
+    body: '3,532 reports were merged into 2,250 incidents by grouping reports with matching titles, the same named ship, or the same place within 72 hours.',
+  },
+  {
+    label: 'Corroboration',
+    body: 'Our own score from the number of independent sources and the source grade: Higher, Medium, or Low for a single source.',
+  },
+  {
+    label: 'Ship check',
+    body: "Incidents with an IMO or MMSI were matched to SynMax AIS tracking, and the ship's AIS position closest to the report time was compared with the event location.",
+  },
+  {
+    label: 'Caveats',
+    body: "Dates are publication times, not event times. Approximate locations are country or region centres and can't be checked. An AIS mismatch can mean the wrong ship or a wrongly placed event.",
+  },
+]
+
+/**
+ * The "How scoring works" card: a titled panel with a Close button and a set of
+ * labelled columns. Shown in the hero when the user opens scoring. Token-driven;
+ * sits on the `card` surface over the hero `background`.
+ */
+function ScoringCard({
+  title,
+  sections,
+  onClose,
+  editable = false,
+}: {
+  title: string
+  sections: ScoringSection[]
+  onClose: () => void
+  editable?: boolean
+}) {
+  return (
+    <Paper bg={token.card} p={{ base: 'lg', sm: 28 }}>
+      <Group justify="space-between" align="flex-start" wrap="nowrap" mb="lg">
+        <Group gap="sm" align="center" wrap="nowrap">
+          <Title order={3} c={token.text} style={{ margin: 0, fontWeight: 700 }}>
+            {title}
+          </Title>
+          {editable && <EditButton label="Edit scoring title" />}
+        </Group>
+        <Button
+          variant="default"
+          size="sm"
+          styles={{
+            root: {
+              // A lifted surface (card tinted toward text) so the button reads as
+              // solid on the card, with the usual hairline border + text label.
+              backgroundColor: 'color-mix(in srgb, var(--color-text) 8%, var(--color-card))',
+              borderColor: 'var(--mantine-color-default-border)',
+              color: token.text,
+            },
+          }}
+          onClick={onClose}
+        >
+          Close
+        </Button>
+      </Group>
+      <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="xl">
+        {sections.map((section) => (
+          <Stack key={section.label} gap={8}>
+            <Group gap={6} align="center" wrap="nowrap">
+              <Text ff="monospace" tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={META_STYLE}>
+                {section.label}
+              </Text>
+              {editable && <EditButton label={`Edit ${section.label} heading`} />}
+            </Group>
+            <Group gap={6} align="flex-start" wrap="nowrap">
+              <Text fz={13} c={token.textSecondary} style={{ lineHeight: 1.6 }}>
+                {section.body}
+              </Text>
+              {editable && <EditButton label={`Edit ${section.label} text`} />}
+            </Group>
+          </Stack>
+        ))}
+      </SimpleGrid>
+    </Paper>
+  )
+}
+
 function HeroHeader(props: HeaderProps) {
   const {
     category,
@@ -986,6 +1087,8 @@ function HeroHeader(props: HeaderProps) {
     logo,
     scoringLabel = 'How scoring works',
     helpLabel = 'Help',
+    scoringTitle = 'How scoring works',
+    scoringSections = DEFAULT_SCORING_SECTIONS,
     editable = false,
     onEditCategory,
     onEditTitle,
@@ -994,6 +1097,8 @@ function HeroHeader(props: HeaderProps) {
   } = props
   const { colorScheme, toggleColorScheme } = useBrand()
   const isMobile = useMediaQuery(MOBILE_QUERY)
+  const [scoringOpen, setScoringOpen] = useState(false)
+  const openScoring = () => setScoringOpen(true)
   const state = useHeaderControls(props)
   const { isCollapsed, currentImage } = state
 
@@ -1074,12 +1179,13 @@ function HeroHeader(props: HeaderProps) {
                     helpLabel={helpLabel}
                     colorScheme={colorScheme}
                     toggleColorScheme={toggleColorScheme}
+                    onScoring={openScoring}
                   />
                   <HeaderControls state={state} />
                 </Group>
               ) : (
                 <Group gap="md" align="center" wrap="nowrap" style={{ marginLeft: 'auto' }}>
-                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
+                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES} onClick={openScoring}>
                     {scoringLabel}
                   </Button>
                   <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
@@ -1102,6 +1208,16 @@ function HeroHeader(props: HeaderProps) {
                 </Group>
               )}
             </Group>
+
+            {/* "How scoring works" card — toggled by the scoring action. */}
+            {scoringOpen && (
+              <ScoringCard
+                title={scoringTitle}
+                sections={scoringSections}
+                onClose={() => setScoringOpen(false)}
+                editable={editable}
+              />
+            )}
 
             {/* Logo + published */}
             <Group justify="space-between" align="flex-end" wrap="wrap">
