@@ -1,0 +1,12 @@
+/* Per-cell quick-edit pencil: hidden at rest, revealed when the cell is hovered
+   or holds keyboard focus. Space is reserved (opacity, not display) so revealing
+   it never shifts the column layout. */
+.editButton {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.cell:hover .editButton,
+.cell:focus-within .editButton {
+  opacity: 1;
+}

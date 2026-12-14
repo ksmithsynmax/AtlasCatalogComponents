@@ -509,7 +509,7 @@ function LoadedPlayback({
               <ActionIcon
                 size={40}
                 radius="sm"
-                style={{ borderRadius: 'var(--atlas-pill-radius)' }}
+                style={{ borderRadius: brand === 'editorial' ? '0' : 'var(--atlas-pill-radius)' }}
                 color={token.primary}
                 className={classes.play}
                 aria-label={clock.playing ? 'Pause' : 'Play'}

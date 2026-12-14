@@ -1,5 +1,6 @@
 import { ActionIcon, Tooltip, type FloatingPosition } from '@mantine/core';
 import type { ReactNode } from 'react';
+import { useBrand } from '../../../ThemeProvider';
 import classes from './IconButton.module.css';
 
 export interface IconButtonProps {
@@ -31,6 +32,9 @@ export function IconButton({
   pressed,
   disabled,
 }: IconButtonProps) {
+  const { brand } = useBrand();
+  // Editorial is boxy: round controls become square rather than soft pills.
+  const roundRadius = brand === 'editorial' ? '0' : 'var(--atlas-pill-radius)';
   return (
     <Tooltip label={label} position={tooltipPosition}>
       <ActionIcon
@@ -38,7 +42,7 @@ export function IconButton({
         color={pressed ? 'primary' : undefined}
         size={size}
         radius="sm"
-        style={round ? { borderRadius: 'var(--atlas-pill-radius)' } : undefined}
+        style={round ? { borderRadius: roundRadius } : undefined}
         className={pressed ? undefined : classes.button}
         data-round={round || undefined}
         aria-label={label}

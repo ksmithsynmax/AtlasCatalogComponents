@@ -1,15 +1,23 @@
+import { Fragment, type ReactNode } from 'react'
 import { ActionIcon, Box, Button, Group, SimpleGrid, Stack, Text } from '@mantine/core'
 import { Edit05 } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { Header } from '../../components/Header'
 import { Section } from '../../components/Section'
+import { SideNavReport } from '../../components/SideNav'
 import { Table, type TableColumn, type TableRow } from '../../components/Table'
 import { token } from '../../theme'
 
 const noop = () => {}
 
+/** One label + value line in the proposed-scope card. */
+export interface ScopeLine {
+  label: string
+  value: string
+}
+
 /** Proposed-scope body: a label + placeholder value for each line. */
-const SCOPE: { label: string; value: string }[] = [
+const SCOPE: ScopeLine[] = [
   { label: 'Product', value: '[Product or dataset]' },
   { label: 'Coverage', value: '[Included areas]' },
   { label: 'Deliverables', value: '[Access, updates and support]' },
@@ -44,12 +52,50 @@ const PRICING_ROWS: TableRow[] = [
   { item: 'Annual estimate', proposed: '$9,000', expanded: '$13,600' },
 ]
 
+/**
+ * Default content for every editable field. Exported so the Storybook Controls
+ * panel can pre-fill its inputs from the same source of truth the component uses.
+ */
+export const customerProposalDefaults = {
+  category: 'Atlas · Customer proposal',
+  title: 'Title',
+  publishedLabel: 'Prepared [date] · Valid until [date]',
+  description:
+    'Bottom line for this proposal. Name a customer, a product, and a scope in chat and Atlas replaces this with the fit, the offer, and the next step.',
+  scope: SCOPE,
+  useCaseColumns: USE_CASE_COLUMNS,
+  useCaseRows: USE_CASE_ROWS,
+  pricingColumns: PRICING_COLUMNS,
+  pricingRows: PRICING_ROWS,
+  ctaLabel: 'Request order form',
+} satisfies Required<Omit<CustomerProposalProps, 'editable'>>
+
 export interface CustomerProposalProps {
   /**
    * Show the editing affordances — the Header's pencils / branding / background
    * menu and the Section / Table pencils. Defaults to `false` (a clean read view).
    */
   editable?: boolean
+  /** Header eyebrow / category line. */
+  category?: string
+  /** Header title. */
+  title?: string
+  /** Header metadata line, e.g. prepared / valid-until dates. */
+  publishedLabel?: string
+  /** Header lead paragraph. */
+  description?: string
+  /** Label + value lines in the "Proposed scope" card. */
+  scope?: ScopeLine[]
+  /** Columns for the "Customer use cases" table. */
+  useCaseColumns?: TableColumn[]
+  /** Rows for the "Customer use cases" table. */
+  useCaseRows?: TableRow[]
+  /** Columns for the "Explore pricing" table. */
+  pricingColumns?: TableColumn[]
+  /** Rows for the "Explore pricing" table. */
+  pricingRows?: TableRow[]
+  /** Label on the "Next steps" call-to-action button. */
+  ctaLabel?: string
 }
 
 /**
@@ -60,8 +106,21 @@ export interface CustomerProposalProps {
  * catalog components and driven by our tokens, so toggling Brand / color scheme
  * restyles the whole template at once.
  */
-export function CustomerProposal({ editable = false }: CustomerProposalProps) {
+export function CustomerProposal({
+  editable = false,
+  category = customerProposalDefaults.category,
+  title = customerProposalDefaults.title,
+  publishedLabel = customerProposalDefaults.publishedLabel,
+  description = customerProposalDefaults.description,
+  scope = customerProposalDefaults.scope,
+  useCaseColumns = customerProposalDefaults.useCaseColumns,
+  useCaseRows = customerProposalDefaults.useCaseRows,
+  pricingColumns = customerProposalDefaults.pricingColumns,
+  pricingRows = customerProposalDefaults.pricingRows,
+  ctaLabel = customerProposalDefaults.ctaLabel,
+}: CustomerProposalProps) {
   const { brand } = useBrand()
+  const isEditorial = brand === 'editorial'
   // Atlas spaces components 8px apart; Editorial keeps its roomier rhythm.
   const componentGap = brand === 'atlas' ? 8 : 'md'
   // Sections / tables show their pencils only when edit handlers are supplied.
@@ -80,25 +139,19 @@ export function CustomerProposal({ editable = false }: CustomerProposalProps) {
       }
     : {}
 
-  return (
-    <Box bg={token.background} p="md" style={{ minHeight: '100%' }}>
-      <Stack gap={componentGap}>
-        <Header
-          editable={editable}
-          category="Atlas · Customer proposal"
-          title="Title"
-          publishedLabel="Prepared [date] · Valid until [date]"
-          description="Bottom line for this proposal. Name a customer, a product, and a scope in chat and Atlas replaces this with the fit, the offer, and the next step."
-          onEditCategory={noop}
-          onEditTitle={noop}
-          onEditDescription={noop}
-        />
+  // On Editorial, wrap a bare panel (e.g. a Table) in a title-less Section so it
+  // gets the same horizontal inset as the Section pages; Atlas uses it as-is.
+  const panel = (node: ReactNode) => (isEditorial ? <Section>{node}</Section> : node)
 
-        <Section
-          title="Proposal overview"
-          subtitle="The offer at a glance"
-          {...sectionEdit}
-        >
+  // The report's pages, in order. On Editorial these render in a SideNavReport
+  // (the rail pinned flush to the left edge); on Atlas they stack as plain
+  // sections with no rail.
+  const pages = [
+    {
+      id: 'cp-overview',
+      label: 'Overview',
+      content: (
+        <Section title="Proposal overview" subtitle="The offer at a glance" {...sectionEdit}>
           <Stack gap={componentGap}>
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={componentGap}>
               <Section
@@ -119,7 +172,7 @@ export function CustomerProposal({ editable = false }: CustomerProposalProps) {
 
             <Section title="Proposed scope" subtitle="What this section covers" {...sectionEdit}>
               <Stack gap="sm">
-                {SCOPE.map((line) => (
+                {scope.map((line) => (
                   <Group key={line.label} justify="space-between" wrap="nowrap" align="flex-start">
                     <Box>
                       <Text fz="sm" c={token.text}>
@@ -146,20 +199,66 @@ export function CustomerProposal({ editable = false }: CustomerProposalProps) {
             </Section>
           </Stack>
         </Section>
-
-        <Table
-          title="Customer use cases"
-          columns={USE_CASE_COLUMNS}
-          rows={USE_CASE_ROWS}
-          {...tableEdit}
-        />
-
-        <Table title="Explore pricing" columns={PRICING_COLUMNS} rows={PRICING_ROWS} {...tableEdit} />
-
+      ),
+    },
+    {
+      id: 'cp-use-cases',
+      label: 'Use cases',
+      content: panel(
+        <Table title="Customer use cases" columns={useCaseColumns} rows={useCaseRows} {...tableEdit} />
+      ),
+    },
+    {
+      id: 'cp-pricing',
+      label: 'Pricing',
+      content: panel(
+        <Table title="Explore pricing" columns={pricingColumns} rows={pricingRows} {...tableEdit} />
+      ),
+    },
+    {
+      id: 'cp-next-steps',
+      label: 'Next steps',
+      content: (
         <Section title="Next steps" subtitle="What this section covers" {...sectionEdit}>
-          <Button>Request order form</Button>
+          <Button>{ctaLabel}</Button>
         </Section>
-      </Stack>
+      ),
+    },
+  ]
+
+  const header = (
+    <Header
+      editable={editable}
+      showPages
+      onAddPage={noop}
+      category={category}
+      title={title}
+      publishedLabel={publishedLabel}
+      description={description}
+      onEditCategory={noop}
+      onEditTitle={noop}
+      onEditDescription={noop}
+    />
+  )
+
+  // Atlas: the header above its stacked sections, boxed with the usual padding.
+  if (!isEditorial) {
+    return (
+      <Box bg={token.background} p="md" style={{ minHeight: '100%' }}>
+        <Stack gap={componentGap}>
+          {header}
+          {pages.map((page) => (
+            <Fragment key={page.id}>{page.content}</Fragment>
+          ))}
+        </Stack>
+      </Box>
+    )
+  }
+
+  // Editorial: a full-bleed report with the rail pinned flush to the left edge.
+  return (
+    <Box bg={token.background} style={{ minHeight: '100%' }}>
+      <SideNavReport pages={pages} header={header} />
     </Box>
   )
 }

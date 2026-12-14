@@ -12,6 +12,9 @@ export default definePreview({
       const colorScheme = (context.globals.colorScheme ?? 'dark') as
         | 'light'
         | 'dark'
+      // Full-bleed stories (e.g. whole-page templates) opt out of the padded
+      // surface so edge-to-edge chrome like the side-nav rail stays flush.
+      const fullBleed = context.parameters?.layout === 'fullscreen'
       return (
         // key remounts when brand/scheme changes; forceColorScheme makes the
         // toolbar fully control light/dark (an effect-based sync wasn't applying).
@@ -21,13 +24,13 @@ export default definePreview({
           forceColorScheme={colorScheme}
         >
           {/* Docs pages draw stories on Storybook's own white page, so each story
-              carries the theme's background and text color itself. */}
+              carries the theme's background and text color itself. Padded by
+              default; full-bleed stories drop the padding and radius. */}
           <div
             style={{
-              padding: 24,
-              borderRadius: 4,
               background: 'var(--mantine-color-body)',
               color: 'var(--mantine-color-text)',
+              ...(fullBleed ? {} : { padding: 24, borderRadius: 4 }),
             }}
           >
             <Story />

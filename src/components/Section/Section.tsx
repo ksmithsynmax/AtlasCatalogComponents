@@ -163,6 +163,9 @@ function EditorialSection({
   children,
   emptyLabel = 'Drop a component',
   action,
+  onEditTitle,
+  onEditSubtitle,
+  onOpenMenu,
 }: SectionProps) {
   const radius = brands.editorial.radii.card
   const hasTitle = showTitle && Boolean(title)
@@ -170,7 +173,7 @@ function EditorialSection({
 
   return (
     <Box w="100%" bg={token.background} px={{ base: 'lg', sm: 40 }} py={{ base: 'lg', sm: 32 }}>
-      {(hasTitle || hasSubtitle || action) && (
+      {(hasTitle || hasSubtitle || action || onOpenMenu) && (
         <Group justify="space-between" align="flex-end" wrap="nowrap" mb={28}>
           <Stack gap={10}>
             {hasSubtitle && (
@@ -179,25 +182,44 @@ function EditorialSection({
                 <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={KICKER_STYLE}>
                   {subtitle}
                 </Text>
+                {onEditSubtitle && (
+                  <IconAction label="Edit subtitle" onClick={onEditSubtitle}>
+                    <Edit05 size={13} />
+                  </IconAction>
+                )}
               </Group>
             )}
             {hasTitle && (
-              <Title
-                order={2}
-                c={token.text}
-                style={{
-                  margin: 0,
-                  fontWeight: 800,
-                  lineHeight: 1.03,
-                  letterSpacing: '-0.01em',
-                  fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-                }}
-              >
-                {title}
-              </Title>
+              <Group gap="sm" align="center" wrap="nowrap">
+                <Title
+                  order={2}
+                  c={token.text}
+                  style={{
+                    margin: 0,
+                    fontWeight: 800,
+                    lineHeight: 1.03,
+                    letterSpacing: '-0.01em',
+                    fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                  }}
+                >
+                  {title}
+                </Title>
+                {onEditTitle && (
+                  <IconAction label="Edit title" onClick={onEditTitle}>
+                    <Edit05 size={16} />
+                  </IconAction>
+                )}
+              </Group>
             )}
           </Stack>
-          {action}
+          <Group gap={4} align="center" wrap="nowrap">
+            {action}
+            {onOpenMenu && (
+              <IconAction label="Section options" onClick={onOpenMenu}>
+                <DotsHorizontal size={16} />
+              </IconAction>
+            )}
+          </Group>
         </Group>
       )}
 

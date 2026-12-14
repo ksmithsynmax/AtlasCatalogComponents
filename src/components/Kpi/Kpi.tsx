@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Paper, Stack, Text, useComputedColorScheme } from '@mantine/core'
+import { ActionIcon, Group, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core'
+import { Edit05 } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { brands, token } from '../../theme'
 
@@ -8,6 +9,37 @@ export interface KpiProps {
   label: string
   /** The metric value (string, number, or formatted node). */
   value: ReactNode
+  /** When set, shows a pencil beside the label (the editor's affordance). */
+  onEditLabel?: () => void
+  /** When set, shows a pencil beside the value / number. */
+  onEditValue?: () => void
+}
+
+/**
+ * The KPI cell's edit pencil. `color` keeps it legible on the inverted
+ * Editorial band, where the foreground is the page's opposite scheme.
+ */
+export function KpiEditButton({
+  label = 'Edit metric',
+  onEdit,
+  color,
+}: {
+  label?: string
+  onEdit: () => void
+  color?: string
+}) {
+  return (
+    <ActionIcon
+      variant="subtle"
+      color="gray"
+      size="sm"
+      aria-label={label}
+      onClick={onEdit}
+      style={color ? { color } : undefined}
+    >
+      <Edit05 size={14} color={color} />
+    </ActionIcon>
+  )
 }
 
 /**
@@ -20,7 +52,7 @@ export interface KpiProps {
  *   text) and a dark page gets a white band (dark text). The gaps show the
  *   page, so no extra backdrop is needed.
  */
-export function Kpi({ label, value }: KpiProps) {
+export function Kpi({ label, value, onEditLabel, onEditValue }: KpiProps) {
   const { brand } = useBrand()
   const scheme = useComputedColorScheme('dark')
 
@@ -31,12 +63,18 @@ export function Kpi({ label, value }: KpiProps) {
 
     return (
       <Paper bg={surface} p="md" style={{ border: 'none' }}>
-        <Text fw={700} lh={1.1} style={{ fontSize: '1.75rem', color: fg }}>
-          {value}
-        </Text>
-        <Text fz="sm" mt={4} style={{ color: fg }}>
-          {label}
-        </Text>
+        <Group gap={6} align="center" wrap="nowrap">
+          <Text fw={700} lh={1.1} style={{ fontSize: '1.75rem', color: fg }}>
+            {value}
+          </Text>
+          {onEditValue && <KpiEditButton label="Edit value" onEdit={onEditValue} color={fg} />}
+        </Group>
+        <Group gap={6} align="center" wrap="nowrap" mt={4}>
+          <Text fz="sm" style={{ color: fg }}>
+            {label}
+          </Text>
+          {onEditLabel && <KpiEditButton label="Edit label" onEdit={onEditLabel} color={fg} />}
+        </Group>
       </Paper>
     )
   }
@@ -44,12 +82,18 @@ export function Kpi({ label, value }: KpiProps) {
   return (
     <Paper withBorder bg={token.card} p="md">
       <Stack gap={6}>
-        <Text fz="sm" c={token.textSecondary}>
-          {label}
-        </Text>
-        <Text fw={700} c={token.text} lh={1.1} style={{ fontSize: '1.75rem' }}>
-          {value}
-        </Text>
+        <Group gap={6} align="center" wrap="nowrap">
+          <Text fz="sm" c={token.textSecondary}>
+            {label}
+          </Text>
+          {onEditLabel && <KpiEditButton label="Edit label" onEdit={onEditLabel} />}
+        </Group>
+        <Group gap={6} align="center" wrap="nowrap">
+          <Text fw={700} c={token.text} lh={1.1} style={{ fontSize: '1.75rem' }}>
+            {value}
+          </Text>
+          {onEditValue && <KpiEditButton label="Edit value" onEdit={onEditValue} />}
+        </Group>
       </Stack>
     </Paper>
   )

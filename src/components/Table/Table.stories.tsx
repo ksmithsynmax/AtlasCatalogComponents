@@ -16,6 +16,22 @@ const row = (n: number): Record<string, string> => ({
   c4: `Value ${n}`,
 })
 
+const rows = [row(1), row(2), row(3), row(4), row(5)]
+
+/** The builder/editor affordances — pencils, trash, add controls, and the
+ *  per-cell quick edit. Grouped so only the Editable story opts into them. */
+const editHandlers = {
+  onEditTitle: fn(),
+  onOpenMenu: fn(),
+  onAddRow: fn(),
+  onAddColumn: fn(),
+  onDuplicate: fn(),
+  onEditColumn: fn(),
+  onDeleteColumn: fn(),
+  onDeleteRow: fn(),
+  onEditCell: fn(),
+}
+
 const meta = {
   title: 'Components/Table',
   component: Table,
@@ -23,21 +39,12 @@ const meta = {
   args: {
     title: 'Table 7',
     columns,
-    // Report (Editorial) fields.
+    // Report (Editorial) display fields + paging (read-view features).
     count: '12',
     caption: 'Optional caption describing the table.',
     rowRangeLabel: 'Rows 1–5 of 12',
     onPrevious: fn(),
     onNext: fn(),
-    // Builder (Atlas) affordances — pencils/trash/add controls.
-    onEditTitle: fn(),
-    onOpenMenu: fn(),
-    onAddRow: fn(),
-    onAddColumn: fn(),
-    onDuplicate: fn(),
-    onEditColumn: fn(),
-    onDeleteColumn: fn(),
-    onDeleteRow: fn(),
   },
 } satisfies Meta<typeof Table>
 
@@ -45,13 +52,21 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /**
- * One dataset, restyled by brand: Atlas renders the editable builder card,
- * Editorial renders the clean report layout.
+ * Read view — one dataset, restyled by brand: Atlas renders the builder card,
+ * Editorial the clean report layout. No editing affordances. Toggle Brand /
+ * color scheme in the toolbar to compare.
  */
 export const Default: Story = {
-  args: {
-    rows: [row(1), row(2), row(3), row(4), row(5)],
-  },
+  args: { rows },
+}
+
+/**
+ * Edit state: supplying the builder handlers reveals the title pencil, options
+ * menu, add row / column, duplicate, per-column edit / delete, per-row delete,
+ * and the per-cell quick-edit pencil (hover a cell). Works in both brands.
+ */
+export const Editable: Story = {
+  args: { rows, ...editHandlers },
 }
 
 /** Empty state — four blank rows with "—" placeholders. */

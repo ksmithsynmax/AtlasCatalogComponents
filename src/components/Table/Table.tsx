@@ -11,6 +11,7 @@ import {
 import { Copy01, DotsGrid, DotsHorizontal, Edit05, Plus, Trash01 } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { brands, token } from '../../theme'
+import classes from './Table.module.css'
 
 /** Per-cell emphasis for the report variant. */
 export type CellTone = 'default' | 'muted' | 'strong' | 'link' | 'mono'
@@ -56,6 +57,12 @@ export interface TableProps {
   onEditColumn?: (key: string) => void
   onDeleteColumn?: (key: string) => void
   onDeleteRow?: (index: number) => void
+  /**
+   * Quick inline edit: when set, hovering a cell reveals a pencil so a single
+   * value can be changed without re-prompting. Receives the row index and
+   * column key.
+   */
+  onEditCell?: (rowIndex: number, key: string) => void
 }
 
 const STRIP_BG = 'color-mix(in srgb, var(--color-text) 4%, var(--color-card))'
@@ -68,13 +75,22 @@ function IconAction({
   label,
   onClick,
   children,
+  className,
 }: {
   label: string
   onClick?: () => void
   children: ReactNode
+  className?: string
 }) {
   return (
-    <ActionIcon variant="subtle" color="gray" size="sm" aria-label={label} onClick={onClick}>
+    <ActionIcon
+      variant="subtle"
+      color="gray"
+      size="sm"
+      aria-label={label}
+      onClick={onClick}
+      className={className}
+    >
       {children}
     </ActionIcon>
   )
@@ -114,6 +130,7 @@ function BuilderTable({
   onEditColumn,
   onDeleteColumn,
   onDeleteRow,
+  onEditCell,
 }: TableProps) {
   return (
     <Paper withBorder bg={token.card} style={{ overflow: 'hidden' }}>
@@ -240,10 +257,21 @@ function BuilderTable({
               {columns.map((col) => {
                 const value = row[col.key]
                 return (
-                  <MantineTable.Td key={col.key}>
-                    <Text fz="sm" c={isEmpty(value) ? token.textSecondary : token.text}>
-                      {isEmpty(value) ? '—' : value}
-                    </Text>
+                  <MantineTable.Td key={col.key} className={onEditCell ? classes.cell : undefined}>
+                    <Group gap={6} wrap="nowrap">
+                      <Text fz="sm" c={isEmpty(value) ? token.textSecondary : token.text}>
+                        {isEmpty(value) ? '—' : value}
+                      </Text>
+                      {onEditCell && (
+                        <IconAction
+                          label={`Edit ${col.label}`}
+                          onClick={() => onEditCell(rowIndex, col.key)}
+                          className={classes.editButton}
+                        >
+                          <Edit05 size={13} color={token.textSecondary} />
+                        </IconAction>
+                      )}
+                    </Group>
                   </MantineTable.Td>
                 )
               })}
@@ -297,6 +325,7 @@ function ReportTable({
   onEditColumn,
   onDeleteColumn,
   onDeleteRow,
+  onEditCell,
 }: TableProps) {
   const showRowActions = Boolean(onDeleteRow)
   const hasToolbar = Boolean(onAddRow || onAddColumn || onDuplicate)
@@ -451,18 +480,31 @@ function ReportTable({
               )}
               {columns.map((col) => {
                 const value = row[col.key]
+                const alignRight = col.align === 'right'
                 return (
                   <MantineTable.Td
                     key={col.key}
+                    className={onEditCell ? classes.cell : undefined}
                     style={{ textAlign: col.align ?? 'left', whiteSpace: 'nowrap' }}
                   >
-                    <Text
-                      component="span"
-                      fz="sm"
-                      style={isEmpty(value) ? { color: token.textSecondary } : toneStyle(col.tone)}
-                    >
-                      {isEmpty(value) ? '—' : value}
-                    </Text>
+                    <Group gap={6} wrap="nowrap" justify={alignRight ? 'flex-end' : 'flex-start'}>
+                      <Text
+                        component="span"
+                        fz="sm"
+                        style={isEmpty(value) ? { color: token.textSecondary } : toneStyle(col.tone)}
+                      >
+                        {isEmpty(value) ? '—' : value}
+                      </Text>
+                      {onEditCell && (
+                        <IconAction
+                          label={`Edit ${col.label}`}
+                          onClick={() => onEditCell(rowIndex, col.key)}
+                          className={classes.editButton}
+                        >
+                          <Edit05 size={13} color={token.textSecondary} />
+                        </IconAction>
+                      )}
+                    </Group>
                   </MantineTable.Td>
                 )
               })}

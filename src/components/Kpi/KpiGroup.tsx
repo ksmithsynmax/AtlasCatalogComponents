@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { Box, SimpleGrid, Text, useComputedColorScheme } from '@mantine/core'
+import { Box, Group, SimpleGrid, Text, useComputedColorScheme } from '@mantine/core'
 import { useBrand } from '../../ThemeProvider'
 import { brands } from '../../theme'
-import { Kpi } from './Kpi'
+import { Kpi, KpiEditButton } from './Kpi'
 
 export interface KpiItem {
   label: string
@@ -11,6 +11,11 @@ export interface KpiItem {
 
 export interface KpiGroupProps {
   items: KpiItem[]
+  /**
+   * When set, each KPI shows pencils beside its label and value (the editor's
+   * affordance); the handler receives the item's index and which field.
+   */
+  onEditItem?: (index: number, field: 'label' | 'value') => void
 }
 
 /**
@@ -20,17 +25,23 @@ export interface KpiGroupProps {
  *   relative to the page), value above a muted label, divided by thin rules.
  * Same content either way; colors come from our tokens.
  */
-export function KpiGroup({ items }: KpiGroupProps) {
+export function KpiGroup({ items, onEditItem }: KpiGroupProps) {
   const { brand } = useBrand()
 
   if (brands[brand].kpiVariant === 'band') {
-    return <KpiBand items={items} />
+    return <KpiBand items={items} onEditItem={onEditItem} />
   }
 
   return (
     <SimpleGrid cols={{ base: 2, sm: Math.min(items.length, 4) }} spacing={8}>
       {items.map((it, i) => (
-        <Kpi key={i} label={it.label} value={it.value} />
+        <Kpi
+          key={i}
+          label={it.label}
+          value={it.value}
+          onEditLabel={onEditItem ? () => onEditItem(i, 'label') : undefined}
+          onEditValue={onEditItem ? () => onEditItem(i, 'value') : undefined}
+        />
       ))}
     </SimpleGrid>
   )
@@ -41,7 +52,7 @@ export function KpiGroup({ items }: KpiGroupProps) {
  * *opposite* color scheme, so a light page gets a dark band (white text) and a
  * dark page gets a white band (dark text). The 4px gaps show the page behind.
  */
-function KpiBand({ items }: KpiGroupProps) {
+function KpiBand({ items, onEditItem }: KpiGroupProps) {
   const { brand } = useBrand()
   const scheme = useComputedColorScheme('dark')
   const opposite = brands[brand].colors[scheme === 'dark' ? 'light' : 'dark']
@@ -59,12 +70,18 @@ function KpiBand({ items }: KpiGroupProps) {
             padding: '16px 20px',
           }}
         >
-          <Text fw={700} lh={1.1} style={{ fontSize: '1.75rem', color: fg }}>
-            {it.value}
-          </Text>
-          <Text fz="sm" mt={4} style={{ color: fg }}>
-            {it.label}
-          </Text>
+          <Group gap={6} align="center" wrap="nowrap">
+            <Text fw={700} lh={1.1} style={{ fontSize: '1.75rem', color: fg }}>
+              {it.value}
+            </Text>
+            {onEditItem && <KpiEditButton label="Edit value" onEdit={() => onEditItem(i, 'value')} color={fg} />}
+          </Group>
+          <Group gap={6} align="center" wrap="nowrap" mt={4}>
+            <Text fz="sm" style={{ color: fg }}>
+              {it.label}
+            </Text>
+            {onEditItem && <KpiEditButton label="Edit label" onEdit={() => onEditItem(i, 'label')} color={fg} />}
+          </Group>
         </Box>
       ))}
     </Box>

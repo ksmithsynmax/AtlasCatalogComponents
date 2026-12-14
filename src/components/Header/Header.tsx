@@ -21,8 +21,10 @@ import {
   DotsHorizontal,
   Edit05,
   Image01,
+  Plus,
   Trash01,
   Upload01,
+  XClose,
 } from '@untitledui/icons'
 import { useBrand } from '../../ThemeProvider'
 import { brands, token } from '../../theme'
@@ -30,6 +32,14 @@ import { headerImageLibrary, type HeaderImage } from './headerImages'
 import { logos } from '../../logos/logos'
 
 export type { HeaderImage } from './headerImages'
+
+/** A report page shown as an editable tab under the Atlas panel header. */
+export interface HeaderPage {
+  id: string
+  label: string
+}
+
+const DEFAULT_PAGES: HeaderPage[] = [{ id: 'page-1', label: 'Page 1' }]
 
 /* ------------------------------------------------------------------ */
 /* Header                                                              */
@@ -76,6 +86,19 @@ export interface HeaderProps {
   onEditTitle?: () => void
   onEditDescription?: () => void
 
+  /**
+   * Report pages shown as editable tabs under the body. **Atlas (panel) only** —
+   * the Editorial hero navigates via the left `SideNav` rail, so page tabs are
+   * never rendered there. Omit to start from a single default page.
+   */
+  pages?: HeaderPage[]
+  /**
+   * Opt in to the page tabs + dashed "Add page" control in the Atlas panel
+   * header. Defaults to `false`.
+   */
+  showPages?: boolean
+  /** Fired when the "Add page" button is pressed (in addition to the Header's own state). */
+  onAddPage?: () => void
 }
 
 /**
@@ -135,6 +158,14 @@ const HERO_IMAGE_GRADIENT =
 
 interface HeaderControlsState {
   editable: boolean
+  // Pages (Atlas panel tabs)
+  showPages: boolean
+  pages: HeaderPage[]
+  activePageId: string
+  setActivePage: (id: string) => void
+  addPage: () => void
+  renamePage: (id: string, label: string) => void
+  removePage: (id: string) => void
   isCollapsed: boolean
   toggleCollapse: () => void
   currentImage: HeaderImage | null
@@ -164,6 +195,9 @@ function useHeaderControls({
   image,
   imageLibrary = headerImageLibrary,
   onImageChange,
+  pages: initialPages,
+  showPages = false,
+  onAddPage,
 }: HeaderProps): HeaderControlsState {
   const collapseControlled = onToggleCollapse != null
   const [internalCollapsed, setInternalCollapsed] = useState(collapsed)
@@ -217,8 +251,41 @@ function useHeaderControls({
     reader.readAsDataURL(file)
   }
 
+  // Pages: self-managed tabs. The first page is "home" and can't be removed;
+  // new pages default to "Page N" until the user renames them.
+  const [pages, setPages] = useState<HeaderPage[]>(() =>
+    initialPages && initialPages.length > 0 ? initialPages : DEFAULT_PAGES,
+  )
+  const [activePageId, setActivePageId] = useState<string>(() => pages[0]?.id ?? DEFAULT_PAGES[0].id)
+  const setActivePage = (id: string) => setActivePageId(id)
+  const addPage = () => {
+    onAddPage?.()
+    const id = `page-${crypto.randomUUID().slice(0, 8)}`
+    setPages((current) => [...current, { id, label: `Page ${current.length + 1}` }])
+    setActivePageId(id)
+  }
+  const renamePage = (id: string, label: string) => {
+    const next = label.trim()
+    if (!next) return
+    setPages((current) => current.map((page) => (page.id === id ? { ...page, label: next } : page)))
+  }
+  const removePage = (id: string) => {
+    setPages((current) => {
+      if (current.length < 2 || current[0]?.id === id) return current
+      return current.filter((page) => page.id !== id)
+    })
+    setActivePageId((active) => (active === id ? pages[0]?.id ?? DEFAULT_PAGES[0].id : active))
+  }
+
   return {
     editable,
+    showPages,
+    pages,
+    activePageId,
+    setActivePage,
+    addPage,
+    renamePage,
+    removePage,
     isCollapsed,
     toggleCollapse,
     currentImage,
@@ -429,6 +496,166 @@ function HeaderControls({
   )
 }
 
+/* ------------------------------------------------------------------ */
+/* Atlas panel: editable page tabs                                     */
+/* ------------------------------------------------------------------ */
+
+/** A single page pill: click to select, pencil to rename, × to remove. */
+function PageTab({
+  page,
+  active,
+  editable,
+  removable,
+  onSelect,
+  onRename,
+  onRemove,
+}: {
+  page: HeaderPage
+  active: boolean
+  editable: boolean
+  removable: boolean
+  onSelect: () => void
+  onRename: (label: string) => void
+  onRemove: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(page.label)
+
+  const open = () => {
+    setDraft(page.label)
+    setEditing(true)
+  }
+  const commit = () => {
+    setEditing(false)
+    const next = draft.trim()
+    if (next && next !== page.label) onRename(next)
+  }
+
+  return (
+    <Box style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+      <UnstyledButton
+        role="tab"
+        aria-selected={active}
+        onClick={active ? undefined : onSelect}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          minHeight: 32,
+          padding: '4px 12px',
+          borderRadius: 'var(--atlas-button-radius)',
+          border: `1px solid ${active ? token.primary : 'var(--mantine-color-default-border)'}`,
+          backgroundColor: active
+            ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)'
+            : 'transparent',
+          color: active ? token.text : token.textSecondary,
+          fontSize: 'var(--mantine-font-size-sm)',
+          fontWeight: 500,
+          cursor: active ? 'default' : 'pointer',
+        }}
+      >
+        {editing ? (
+          <input
+            autoFocus
+            value={draft}
+            aria-label="Page name"
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                commit()
+              } else if (event.key === 'Escape') {
+                event.preventDefault()
+                setEditing(false)
+              }
+            }}
+            style={{
+              background: 'transparent',
+              border: 0,
+              outline: 'none',
+              padding: 0,
+              color: 'inherit',
+              font: 'inherit',
+              width: `${Math.max(draft.length, 4)}ch`,
+            }}
+          />
+        ) : (
+          <>
+            <span>{page.label}</span>
+            {editable && active && (
+              <ActionIcon
+                component="span"
+                variant="subtle"
+                color="gray"
+                size="xs"
+                aria-label={`Edit ${page.label}`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  open()
+                }}
+              >
+                <Edit05 size={13} color={token.textSecondary} />
+              </ActionIcon>
+            )}
+          </>
+        )}
+      </UnstyledButton>
+      {editable && removable && (
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          size="sm"
+          aria-label={`Remove ${page.label}`}
+          onClick={onRemove}
+        >
+          <XClose size={12} color={token.textSecondary} />
+        </ActionIcon>
+      )}
+    </Box>
+  )
+}
+
+/** Row of editable page tabs + a dashed "Add page" button. Atlas panel only. */
+function PageTabs({ state }: { state: HeaderControlsState }) {
+  const { editable, showPages, pages, activePageId, setActivePage, addPage, renamePage, removePage } = state
+  const homeId = pages[0]?.id
+  if (!showPages) return null
+  // A lone first page needs no tab — the header title already names it. Show the
+  // page pills only once there's more than one page to navigate between.
+  const showTabs = pages.length > 1
+  // Read mode with nothing to navigate and no "Add page" affordance: show nothing.
+  if (!editable && !showTabs) return null
+  return (
+    <Group gap={8} align="center" wrap="wrap" role="tablist" aria-label="Report pages">
+      {showTabs &&
+        pages.map((page) => (
+          <PageTab
+            key={page.id}
+            page={page}
+            active={page.id === activePageId}
+            editable={editable}
+            removable={page.id !== homeId}
+            onSelect={() => setActivePage(page.id)}
+            onRename={(label) => renamePage(page.id, label)}
+            onRemove={() => removePage(page.id)}
+          />
+        ))}
+      {editable && (
+        <Button
+          variant="default"
+          size="xs"
+          leftSection={<Plus size={14} />}
+          style={{ borderStyle: 'dashed', cursor: 'pointer' }}
+          onClick={addPage}
+        >
+          Add page
+        </Button>
+      )}
+    </Group>
+  )
+}
+
 function PanelHeader(props: HeaderProps) {
   const { category, title, description, logo, publishedLabel, onEditCategory, onEditTitle, onEditDescription } = props
   const state = useHeaderControls(props)
@@ -526,6 +753,12 @@ function PanelHeader(props: HeaderProps) {
                 {editable && <EditButton label="Edit description" onClick={onEditDescription} />}
               </Group>
             </Stack>
+
+            {state.showPages && (
+              <Box mt="lg">
+                <PageTabs state={state} />
+              </Box>
+            )}
           </>
         )}
       </Box>
@@ -578,6 +811,10 @@ function HeroHeader(props: HeaderProps) {
     logo,
     scoringLabel = 'How scoring works',
     helpLabel = 'Help',
+    editable = false,
+    onEditCategory,
+    onEditTitle,
+    onEditDescription,
   } = props
   const { toggleColorScheme } = useMantineColorScheme()
   const colorScheme = useComputedColorScheme('dark')
@@ -637,9 +874,12 @@ function HeroHeader(props: HeaderProps) {
           <Stack gap={28}>
             {/* Meta bar */}
             <Group justify="space-between" align="center" wrap="wrap">
-              <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
-                {category}
-              </Text>
+              <Group gap={6} align="center" wrap="nowrap">
+                <Text tt="uppercase" fz="xs" fw={600} c={token.textSecondary} style={META_STYLE}>
+                  {category}
+                </Text>
+                {editable && <EditButton label="Edit category" onClick={onEditCategory} />}
+              </Group>
               <Group gap="md" align="center" wrap="nowrap">
                 <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
                   {scoringLabel}
@@ -675,30 +915,34 @@ function HeroHeader(props: HeaderProps) {
             </Group>
 
             {/* Headline */}
-            <Title
-              order={1}
-              style={{
-                margin: 0,
-                fontWeight: 800,
-                lineHeight: 1.02,
-                letterSpacing: '-0.01em',
-                fontSize: 'clamp(2.25rem, 6vw, 4rem)',
-              }}
-            >
-              <Box component="span" display="block" c={token.text}>
-                {title}
-              </Box>
-              {titleAccent && (
-                <Box component="span" display="block" c={token.primary}>
-                  {titleAccent}
+            <Group gap="sm" align="flex-start" wrap="nowrap">
+              <Title
+                order={1}
+                style={{
+                  margin: 0,
+                  fontWeight: 800,
+                  lineHeight: 1.02,
+                  letterSpacing: '-0.01em',
+                  fontSize: 'clamp(2.25rem, 6vw, 4rem)',
+                }}
+              >
+                <Box component="span" display="block" c={token.text}>
+                  {title}
                 </Box>
-              )}
-            </Title>
+                {titleAccent && (
+                  <Box component="span" display="block" c={token.primary}>
+                    {titleAccent}
+                  </Box>
+                )}
+              </Title>
+              {editable && <EditButton label="Edit title" onClick={onEditTitle} />}
+            </Group>
 
             {/* Lead paragraph */}
-            <Text c={token.textSecondary} maw={640}>
-              {description}
-            </Text>
+            <Group gap={6} align="flex-start" wrap="nowrap" maw={640}>
+              <Text c={token.textSecondary}>{description}</Text>
+              {editable && <EditButton label="Edit description" onClick={onEditDescription} />}
+            </Group>
           </Stack>
         )}
       </Box>

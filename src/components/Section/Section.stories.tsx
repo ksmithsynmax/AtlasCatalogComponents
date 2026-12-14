@@ -4,6 +4,14 @@ import { fn } from 'storybook/test'
 import { KpiGroup } from '../Kpi/KpiGroup'
 import { Section } from './Section'
 
+/** Editor affordances (title / subtitle pencils + ⋯ menu). Grouped so only the
+ *  Editable story opts into them; the rest stay clean read views. */
+const editHandlers = {
+  onEditTitle: fn(),
+  onEditSubtitle: fn(),
+  onOpenMenu: fn(),
+}
+
 const meta = {
   title: 'Components/Section',
   component: Section,
@@ -19,10 +27,6 @@ const meta = {
         Export all as CSV
       </Button>
     ),
-    // Editor affordances (card variant) — pencils + ⋯ menu.
-    onEditTitle: fn(),
-    onEditSubtitle: fn(),
-    onOpenMenu: fn(),
   },
 } satisfies Meta<typeof Section>
 
@@ -46,6 +50,14 @@ export const WithContent: Story = {
       />
     ),
   },
+}
+
+/**
+ * Edit state: supplying the editor handlers reveals the title / subtitle pencils
+ * and the ⋯ options menu. Works in both brands — Atlas card and Editorial header.
+ */
+export const Editable: Story = {
+  args: { ...editHandlers },
 }
 
 /** Title and subtitle toggled off (the editor hides them); just the content area. */

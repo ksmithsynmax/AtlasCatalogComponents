@@ -34,9 +34,11 @@ export const WithBackground: Story = {
 }
 
 /**
- * Edit state: field pencils, the branding dropdown, and the background-image
- * menu all appear.
+ * Edit state: field pencils, the branding dropdown, the background-image menu,
+ * and — for Atlas (panel) — the editable page tabs + "Add page" control all
+ * appear. The Editorial hero navigates via the left `SideNav` rail instead, so
+ * no tabs show there.
  */
 export const Editable: Story = {
-  args: { editable: true },
+  args: { editable: true, showPages: true },
 }

@@ -43,3 +43,21 @@ export const Row: Story = {
     />
   ),
 }
+
+/**
+ * Edit state: supplying `onEditItem` reveals pencils beside each KPI's label and
+ * value so either can be edited. Works in both brands — the pencils stay legible
+ * on Editorial's inverted band. Flip the Brand / color-scheme toolbar to compare.
+ */
+export const Editable: Story = {
+  render: () => (
+    <KpiGroup
+      onEditItem={() => {}}
+      items={[
+        { label: 'Higher · 15%', value: '345' },
+        { label: 'Medium · 24%', value: '536' },
+        { label: 'Low, single source · 61%', value: '1,369' },
+      ]}
+    />
+  ),
+}
