@@ -1,0 +1,27 @@
+/* Rail item: a bare, left-aligned button. The number sits above the uppercase
+   label. The active 4px accent bar and the colors are set inline (driven by
+   tokens) in the component. */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 14px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.item:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.iconBtn {
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
