@@ -48,15 +48,38 @@ export interface SideNavProps {
    * title as editable — wiring the actual rename is the host's job.
    */
   onEditLabel?: (value: string) => void
+  /**
+   * Explicit rail width (px). Omit to size to the longest item label (clamped
+   * to the rail's min/max). In a {@link SideNavReport} this is supplied so the
+   * full nav and the slim section markers share one width.
+   */
+  width?: number
 }
 
 /**
- * Shared rail width. Every rail — the full numbered nav and each slim section
- * marker — is exactly this wide and never grows or shrinks, so the rail (and the
- * content beside it) keeps a constant left edge as the reader scrolls between
- * sections.
+ * Rail width bounds. Instead of a single hard width, the rail sizes to its
+ * longest page label: short reports (e.g. "Pricing") get a snug rail while
+ * longer labels grow it — but only within these bounds, so it never collapses
+ * to nothing or runs away. Every rail in one report is handed the *same*
+ * computed width (see {@link railWidthFor} / {@link SideNavReport}) so the full
+ * nav and the slim section markers keep a constant left edge while scrolling.
  */
-const RAIL_WIDTH = 112
+const RAIL_MIN_WIDTH = 92
+const RAIL_MAX_WIDTH = 240
+/** Approx. advance of one uppercase label char (mono, 13px, 0.08em tracking). */
+const RAIL_CHAR_WIDTH = 9.2
+/** Horizontal chrome around the label: the item's 20px inset on each side. */
+const RAIL_CHROME = 40
+
+/**
+ * Width the rail needs to fit its longest label, clamped to the min/max bounds.
+ * Driven by the monospace label metrics so the text never clips under the cap.
+ */
+function railWidthFor(labels: string[]): number {
+  const longest = labels.reduce((max, label) => Math.max(max, label.length), 0)
+  const ideal = Math.ceil(longest * RAIL_CHAR_WIDTH) + RAIL_CHROME
+  return Math.min(RAIL_MAX_WIDTH, Math.max(RAIL_MIN_WIDTH, ideal))
+}
 
 /** Vertical padding at the top/bottom of a rail; items supply their own inset. */
 const RAIL_PAD_Y = 28
@@ -126,9 +149,11 @@ export function SideNav({
   scrollToSection = false,
   editable = false,
   onEditLabel,
+  width,
 }: SideNavProps) {
   const { brand } = useBrand()
   const colors = RAIL_COLORS
+  const railWidth = width ?? railWidthFor(items.map((it) => it.label))
 
   const isControlled = value !== undefined
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.value)
@@ -147,7 +172,7 @@ export function SideNav({
   return (
     <Box
       bg={colors.surface}
-      style={{ width: RAIL_WIDTH, flex: '0 0 auto', color: colors.fg, paddingBlock: RAIL_PAD_Y }}
+      style={{ width: railWidth, flex: '0 0 auto', color: colors.fg, paddingBlock: RAIL_PAD_Y }}
     >
       <Stack gap="xl">
         {/* Drag handle (page management) — only in edit mode. */}
@@ -233,6 +258,12 @@ export interface SideNavSectionProps {
    * title as editable (wiring the rename is the host's job).
    */
   onEditLabel?: () => void
+  /**
+   * Explicit rail width (px). Omit to size to this label (clamped to the rail's
+   * min/max). In a {@link SideNavReport} this is supplied so every marker shares
+   * the full nav's width and keeps a constant left edge.
+   */
+  width?: number
 }
 
 /**
@@ -241,9 +272,10 @@ export interface SideNavSectionProps {
  * control, so the reader always knows where they are and can jump back up. Pair
  * it with `SideNav` (on the first section) to build a scrolling report.
  */
-export function SideNavSection({ index, label, onBackToTop, onEditLabel }: SideNavSectionProps) {
+export function SideNavSection({ index, label, onBackToTop, onEditLabel, width }: SideNavSectionProps) {
   const { brand } = useBrand()
   const colors = RAIL_COLORS
+  const railWidth = width ?? railWidthFor([label])
 
   // Editorial-only chrome: Atlas navigates via its header Tabs instead.
   if (brand !== 'editorial') return null
@@ -252,7 +284,7 @@ export function SideNavSection({ index, label, onBackToTop, onEditLabel }: SideN
     <Box
       bg={colors.surface}
       px={20}
-      style={{ width: RAIL_WIDTH, flex: '0 0 auto', color: colors.fg, paddingBlock: RAIL_PAD_Y }}
+      style={{ width: railWidth, flex: '0 0 auto', color: colors.fg, paddingBlock: RAIL_PAD_Y }}
     >
       <Stack gap="lg">
         <DotGrid color={colors.fgMuted} />
@@ -344,6 +376,10 @@ export function SideNavReport({ pages, header, editable = false, onEditPageLabel
   const scrollToTop = () =>
     document.getElementById(topId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
+  // One width for the whole report — sized to the longest page label — so the
+  // full nav and every slim section marker share a constant left edge.
+  const railWidth = railWidthFor(pages.map((p) => p.label))
+
   // On mobile the left rail is dropped entirely — navigation moves into the
   // hero's hamburger menu (see `HeroMobileMenu`). Sections stack full-width.
   const isMobile = useMediaQuery('(max-width: 600px)')
@@ -375,6 +411,7 @@ export function SideNavReport({ pages, header, editable = false, onEditPageLabel
               scrollToSection
               editable={editable}
               onEditLabel={editable && onEditPageLabel ? onEditPageLabel : undefined}
+              width={railWidth}
             />
           ) : (
             <SideNavSection
@@ -382,6 +419,7 @@ export function SideNavReport({ pages, header, editable = false, onEditPageLabel
               label={page.label}
               onBackToTop={scrollToTop}
               onEditLabel={editable && onEditPageLabel ? () => onEditPageLabel(page.id) : undefined}
+              width={railWidth}
             />
           )}
           <Box style={{ flex: 1, minWidth: 0 }}>

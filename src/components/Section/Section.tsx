@@ -19,6 +19,13 @@ export interface SectionProps {
   emptyLabel?: string
   /** Optional right-aligned header action (e.g. an export button). */
   action?: ReactNode
+  /**
+   * Override the painted surface color. Defaults to the brand's natural
+   * surface (Atlas card → `token.card`, Editorial → `token.background`). Pass
+   * `'transparent'` to let a parent card show through (e.g. grouping several
+   * Editorial sections inside one shared surface).
+   */
+  background?: string
 
   /* ---- Editor affordances (card variant): each renders only when set ---- */
   onEditTitle?: () => void
@@ -92,6 +99,7 @@ function CardSection({
   children,
   emptyLabel = 'Drop a component',
   action,
+  background,
   onEditTitle,
   onEditSubtitle,
   onOpenMenu,
@@ -102,7 +110,7 @@ function CardSection({
   const hasSubtitle = showSubtitle && Boolean(subtitle)
 
   return (
-    <Paper withBorder bg={token.card} p="lg">
+    <Paper withBorder bg={background ?? token.card} p="lg">
       {(hasTitle || hasSubtitle || action || onOpenMenu) && (
         <Group justify="space-between" align="flex-start" wrap="nowrap" mb="md">
           <Group gap="sm" align="flex-start" wrap="nowrap">
@@ -164,6 +172,7 @@ function EditorialSection({
   children,
   emptyLabel = 'Drop a component',
   action,
+  background,
   onEditTitle,
   onEditSubtitle,
   onOpenMenu,
@@ -173,7 +182,7 @@ function EditorialSection({
   const hasSubtitle = showSubtitle && Boolean(subtitle)
 
   return (
-    <Box w="100%" bg={token.background} px={{ base: 'lg', sm: 40 }} py={{ base: 'lg', sm: 32 }}>
+    <Box w="100%" bg={background ?? token.background} px={{ base: 'lg', sm: 40 }} py={{ base: 'lg', sm: 32 }}>
       {(hasTitle || hasSubtitle || action || onOpenMenu) && (
         <Group justify="space-between" align="flex-end" wrap="nowrap" mb={28}>
           <Stack gap={6}>

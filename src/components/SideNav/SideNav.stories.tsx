@@ -109,6 +109,16 @@ const SECTIONS = [
 ]
 
 /**
+ * In a real report `SideNavReport` computes this once and feeds it to every
+ * rail. The manual Report demo below reconstructs that, so it shares one width
+ * across the full nav and each slim marker to keep a constant left edge.
+ */
+const RAIL_WIDTH = Math.min(
+  240,
+  Math.max(92, Math.ceil(Math.max(...SECTIONS.map((s) => s.label.length)) * 9.2) + 40)
+)
+
+/**
  * A scrolling report, built the way the Editorial brief is: the first section
  * carries the full numbered rail (click a page to scroll to it), and every
  * section below it gets a slim `SideNavSection` that marks the current section
@@ -131,9 +141,15 @@ export const Report: Story = {
               {...args}
               items={SECTIONS.map((s) => ({ value: s.id, label: s.label }))}
               scrollToSection
+              width={RAIL_WIDTH}
             />
           ) : (
-            <SideNavSection index={i + 1} label={section.label} onBackToTop={() => scrollTo('brief')} />
+            <SideNavSection
+              index={i + 1}
+              label={section.label}
+              onBackToTop={() => scrollTo('brief')}
+              width={RAIL_WIDTH}
+            />
           )}
           <Box style={{ flex: 1 }}>
             <Section subtitle={section.subtitle} title={section.title}>

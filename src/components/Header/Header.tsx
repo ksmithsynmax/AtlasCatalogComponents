@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from 'react'
 import {
   ActionIcon,
   Box,
@@ -21,7 +21,6 @@ import {
   Edit05,
   Globe01,
   Image01,
-  Menu02,
   Moon01,
   Plus,
   Sun,
@@ -911,10 +910,81 @@ const HERO_SWITCH_STYLES = {
 const MOBILE_QUERY = '(max-width: 600px)'
 
 /**
+ * Three-bar hamburger that morphs into an X. Driven purely by the `open` flag:
+ * the top/bottom bars rotate to cross and the middle bar fades out, all on the
+ * same easing so the swap reads as one smooth motion. Bars use the `text` token.
+ */
+function AnimatedMenuIcon({ open }: { open: boolean }) {
+  const bar: React.CSSProperties = {
+    position: 'absolute',
+    left: 3,
+    right: 3,
+    height: 2,
+    borderRadius: 2,
+    backgroundColor: 'currentColor',
+    transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease',
+  }
+  return (
+    <Box aria-hidden style={{ position: 'relative', width: 20, height: 20 }}>
+      <Box
+        style={{
+          ...bar,
+          top: 5,
+          transform: open ? 'translateY(4px) rotate(45deg)' : 'none',
+        }}
+      />
+      <Box style={{ ...bar, top: 9, opacity: open ? 0 : 1 }} />
+      <Box
+        style={{
+          ...bar,
+          top: 13,
+          transform: open ? 'translateY(-4px) rotate(-45deg)' : 'none',
+        }}
+      />
+    </Box>
+  )
+}
+
+/**
+ * A tappable row inside the mobile slide-out. Inline styles can't express a
+ * `:hover`, so the hover tint is driven by local state — a quiet `text`-tinted
+ * wash matching Mantine's dropdown hover.
+ */
+function MobileMenuRow({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+  const [hovered, setHovered] = useState(false)
+  return (
+    <UnstyledButton
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        width: '100%',
+        padding: '12px 10px',
+        borderRadius: 8,
+        color: token.text,
+        fontSize: 'var(--mantine-font-size-sm)',
+        textAlign: 'left',
+        backgroundColor: hovered
+          ? 'color-mix(in srgb, var(--color-text) 8%, transparent)'
+          : 'transparent',
+        transition: 'background-color 150ms ease',
+      }}
+    >
+      {children}
+    </UnstyledButton>
+  )
+}
+
+/**
  * Mobile hero menu: on narrow screens the page links, the action buttons
  * (scoring / help), and the dark-mode toggle all collapse into a single
- * hamburger. Page links scroll to their section; the dark-mode row flips the
- * theme in place. Colors come from the palette tokens.
+ * hamburger. Opening it slides a partial-width panel in from the right (rather
+ * than dropping a menu down) and morphs the hamburger into a close X. Page links
+ * scroll to their section; the dark-mode row flips the theme in place. Colors
+ * come from the palette tokens.
  */
 function HeroMobileMenu({
   pages,
@@ -931,50 +1001,138 @@ function HeroMobileMenu({
   toggleColorScheme: () => void
   onScoring?: () => void
 }) {
-  const scrollTo = (id: string) =>
+  const [opened, setOpened] = useState(false)
+  const close = () => setOpened(false)
+
+  // Close on Escape while open — matches the dismissal a dropdown gave for free.
+  useEffect(() => {
+    if (!opened) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [opened])
+
+  const scrollTo = (id: string) => {
+    close()
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <Menu position="bottom-end" width={220} withinPortal>
-      <Menu.Target>
-        <ActionIcon
-          size={48}
-          aria-label="Menu"
-          styles={{
-            root: {
-              backgroundColor: token.background,
-              borderColor: 'var(--mantine-color-default-border)',
-              borderWidth: 1,
-              borderStyle: 'solid',
-              color: token.text,
-              borderRadius: 'var(--atlas-button-radius)',
-            },
-          }}
-        >
-          <Menu02 width={20} height={20} />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        {pages && pages.length > 1 && (
-          <>
-            <Menu.Label>Pages</Menu.Label>
-            {pages.map((p, i) => (
-              <Menu.Item key={p.id} onClick={() => scrollTo(p.id)}>
-                <Text ff="monospace" fz={12} fw={500} tt="uppercase" style={{ letterSpacing: '0.08em' }}>
-                  {`${String(i + 1).padStart(2, '0')}  ${p.label}`}
-                </Text>
-              </Menu.Item>
-            ))}
-            <Menu.Divider />
-          </>
-        )}
-        <Menu.Item onClick={onScoring}>{scoringLabel}</Menu.Item>
-        <Menu.Item>{helpLabel}</Menu.Item>
-        <Menu.Divider />
-        <Menu.Item
-          closeMenuOnClick={false}
-          onClick={toggleColorScheme}
-          leftSection={colorScheme === 'dark' ? <Moon01 width={16} height={16} /> : <Sun width={16} height={16} />}
-          rightSection={
+    <>
+      <ActionIcon
+        size={48}
+        aria-label={opened ? 'Close menu' : 'Menu'}
+        aria-expanded={opened}
+        onClick={() => setOpened((v) => !v)}
+        styles={{
+          root: {
+            position: 'relative',
+            // Float above the sliding panel so the morphing X stays tappable.
+            zIndex: 1002,
+            backgroundColor: token.background,
+            borderColor: 'var(--mantine-color-default-border)',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            color: token.text,
+            borderRadius: 'var(--atlas-button-radius)',
+          },
+        }}
+      >
+        <AnimatedMenuIcon open={opened} />
+      </ActionIcon>
+
+      {/* Dimming scrim — fades in behind the panel and closes on tap. Doesn't
+          fully black out the page so the content stays visible underneath. */}
+      <Box
+        aria-hidden
+        onClick={close}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 1000,
+          backgroundColor: 'color-mix(in srgb, var(--color-background) 55%, transparent)',
+          opacity: opened ? 1 : 0,
+          pointerEvents: opened ? 'auto' : 'none',
+          transition: 'opacity 300ms ease',
+        }}
+      />
+
+      {/* Slide-out panel: pinned to the right edge, partial width so it never
+          covers the whole viewport. Slides in/out via a transform transition. */}
+      <Box
+        role="dialog"
+        aria-label="Menu"
+        aria-hidden={!opened}
+        style={{
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 1001,
+          width: 'min(320px, 85vw)',
+          backgroundColor: token.card,
+          borderLeft: '1px solid var(--mantine-color-default-border)',
+          boxShadow: '-8px 0 24px color-mix(in srgb, var(--color-background) 40%, transparent)',
+          transform: opened ? 'translateX(0)' : 'translateX(100%)',
+          transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+          overflowY: 'auto',
+          // Clear the floating trigger button that sits top-right.
+          padding: '72px 16px 24px',
+        }}
+      >
+        <Stack gap={4}>
+          {pages && pages.length > 1 && (
+            <>
+              <Text
+                ff="monospace"
+                tt="uppercase"
+                fz={10}
+                fw={500}
+                c={token.textSecondary}
+                style={{ letterSpacing: '0.1em', padding: '0 10px 4px' }}
+              >
+                Pages
+              </Text>
+              {pages.map((p, i) => (
+                <MobileMenuRow key={p.id} onClick={() => scrollTo(p.id)}>
+                  <Text ff="monospace" fz={12} fw={500} tt="uppercase" style={{ letterSpacing: '0.08em' }}>
+                    {`${String(i + 1).padStart(2, '0')}  ${p.label}`}
+                  </Text>
+                </MobileMenuRow>
+              ))}
+              <Box
+                style={{
+                  height: 1,
+                  backgroundColor: 'var(--mantine-color-default-border)',
+                  margin: '8px 10px',
+                }}
+              />
+            </>
+          )}
+
+          <MobileMenuRow
+            onClick={() => {
+              close()
+              onScoring?.()
+            }}
+          >
+            {scoringLabel}
+          </MobileMenuRow>
+          <MobileMenuRow onClick={close}>{helpLabel}</MobileMenuRow>
+
+          <Box
+            style={{
+              height: 1,
+              backgroundColor: 'var(--mantine-color-default-border)',
+              margin: '8px 10px',
+            }}
+          />
+
+          <MobileMenuRow onClick={toggleColorScheme}>
+            {colorScheme === 'dark' ? <Moon01 width={16} height={16} /> : <Sun width={16} height={16} />}
+            <Text style={{ flex: 1 }}>Dark mode</Text>
             <Switch
               size="sm"
               checked={colorScheme === 'dark'}
@@ -984,12 +1142,10 @@ function HeroMobileMenu({
               aria-hidden
               style={{ pointerEvents: 'none' }}
             />
-          }
-        >
-          Dark mode
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
+          </MobileMenuRow>
+        </Stack>
+      </Box>
+    </>
   )
 }
 

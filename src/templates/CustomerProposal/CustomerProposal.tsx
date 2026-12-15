@@ -143,6 +143,67 @@ export function CustomerProposal({
   // gets the same horizontal inset as the Section pages; Atlas uses it as-is.
   const panel = (node: ReactNode) => (isEditorial ? <Section>{node}</Section> : node)
 
+  // Editorial groups the three overview subsections inside one shared card the
+  // same color as the report tables (`token.card`); the subsections go
+  // transparent so that surface shows through. Atlas keeps each as its own
+  // bordered card, so it needs no override.
+  const overviewSurface = isEditorial ? 'transparent' : undefined
+  const overviewBody = (
+    <Stack gap={componentGap}>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={componentGap}>
+        <Section
+          title="What you want to achieve"
+          subtitle="Customer goal or decision"
+          background={overviewSurface}
+          {...sectionEdit}
+        >
+          <></>
+        </Section>
+        <Section
+          title="How the product helps"
+          subtitle="Use case and expected outcome"
+          background={overviewSurface}
+          {...sectionEdit}
+        >
+          <></>
+        </Section>
+      </SimpleGrid>
+
+      <Section
+        title="Proposed scope"
+        subtitle="What this section covers"
+        background={overviewSurface}
+        {...sectionEdit}
+      >
+        <Stack gap="sm">
+          {scope.map((line) => (
+            <Group key={line.label} justify="space-between" wrap="nowrap" align="flex-start">
+              <Box>
+                <Text fz="sm" c={token.text}>
+                  {line.label}
+                </Text>
+                <Text fz="sm" c={token.textSecondary}>
+                  {line.value}
+                </Text>
+              </Box>
+              {editable && (
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  aria-label={`Edit ${line.label}`}
+                  onClick={noop}
+                >
+                  <Edit05 size={15} color={token.textSecondary} />
+                </ActionIcon>
+              )}
+            </Group>
+          ))}
+        </Stack>
+      </Section>
+    </Stack>
+  )
+
   // The report's pages, in order. On Editorial these render in a SideNavReport
   // (the rail pinned flush to the left edge); on Atlas they stack as plain
   // sections with no rail.
@@ -152,52 +213,7 @@ export function CustomerProposal({
       label: 'Overview',
       content: (
         <Section title="Proposal overview" subtitle="The offer at a glance" {...sectionEdit}>
-          <Stack gap={componentGap}>
-            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={componentGap}>
-              <Section
-                title="What you want to achieve"
-                subtitle="Customer goal or decision"
-                {...sectionEdit}
-              >
-                <></>
-              </Section>
-              <Section
-                title="How the product helps"
-                subtitle="Use case and expected outcome"
-                {...sectionEdit}
-              >
-                <></>
-              </Section>
-            </SimpleGrid>
-
-            <Section title="Proposed scope" subtitle="What this section covers" {...sectionEdit}>
-              <Stack gap="sm">
-                {scope.map((line) => (
-                  <Group key={line.label} justify="space-between" wrap="nowrap" align="flex-start">
-                    <Box>
-                      <Text fz="sm" c={token.text}>
-                        {line.label}
-                      </Text>
-                      <Text fz="sm" c={token.textSecondary}>
-                        {line.value}
-                      </Text>
-                    </Box>
-                    {editable && (
-                      <ActionIcon
-                        variant="subtle"
-                        color="gray"
-                        size="sm"
-                        aria-label={`Edit ${line.label}`}
-                        onClick={noop}
-                      >
-                        <Edit05 size={15} color={token.textSecondary} />
-                      </ActionIcon>
-                    )}
-                  </Group>
-                ))}
-              </Stack>
-            </Section>
-          </Stack>
+          {isEditorial ? <Box bg={token.card}>{overviewBody}</Box> : overviewBody}
         </Section>
       ),
     },
