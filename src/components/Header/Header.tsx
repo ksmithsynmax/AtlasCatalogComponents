@@ -915,32 +915,25 @@ const MOBILE_QUERY = '(max-width: 600px)'
  * same easing so the swap reads as one smooth motion. Bars use the `text` token.
  */
 function AnimatedMenuIcon({ open }: { open: boolean }) {
+  // 18×14 box with three full-width bars at y = 0 / 6 / 12 (so the gap between
+  // bar centers is 6px). Opening slides the outer bars to the vertical center
+  // (6px) and rotates them ±45°, so the two diagonals are the same length and
+  // cross exactly in the middle; the center bar fades out.
   const bar: React.CSSProperties = {
     position: 'absolute',
-    left: 3,
-    right: 3,
+    left: 0,
+    right: 0,
     height: 2,
     borderRadius: 2,
     backgroundColor: 'currentColor',
+    transformOrigin: 'center',
     transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease',
   }
   return (
-    <Box aria-hidden style={{ position: 'relative', width: 20, height: 20 }}>
-      <Box
-        style={{
-          ...bar,
-          top: 5,
-          transform: open ? 'translateY(4px) rotate(45deg)' : 'none',
-        }}
-      />
-      <Box style={{ ...bar, top: 9, opacity: open ? 0 : 1 }} />
-      <Box
-        style={{
-          ...bar,
-          top: 13,
-          transform: open ? 'translateY(-4px) rotate(-45deg)' : 'none',
-        }}
-      />
+    <Box aria-hidden style={{ position: 'relative', width: 18, height: 14 }}>
+      <Box style={{ ...bar, top: 0, transform: open ? 'translateY(6px) rotate(45deg)' : 'none' }} />
+      <Box style={{ ...bar, top: 6, opacity: open ? 0 : 1, transform: open ? 'scaleX(0)' : 'none' }} />
+      <Box style={{ ...bar, top: 12, transform: open ? 'translateY(-6px) rotate(-45deg)' : 'none' }} />
     </Box>
   )
 }
