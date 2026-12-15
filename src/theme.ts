@@ -311,15 +311,21 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       Card: { defaultProps: { radius: radii.card } },
       Button: {
         defaultProps: { radius: radii.button },
-        // Editorial follows the Briefing skill's 48px control height; padding
-        // scales with it so labels stay vertically centred.
+        // Editorial uses a taller, Briefing-style control. Scale height/padding
+        // per size (md keeps the 48px Briefing height) so xs/sm/md stay visually
+        // distinct — a single fixed height made every size look identical.
         ...(isEditorial && {
-          vars: () => ({
-            root: {
-              '--button-height': '48px',
-              '--button-padding-x': '20px',
-            },
-          }),
+          vars: (_theme: unknown, props: { size?: string }) => {
+            const sizes: Record<string, { h: string; px: string }> = {
+              xs: { h: '36px', px: '14px' },
+              sm: { h: '42px', px: '18px' },
+              md: { h: '48px', px: '20px' },
+              lg: { h: '56px', px: '24px' },
+              xl: { h: '64px', px: '28px' },
+            }
+            const s = sizes[props.size ?? 'sm'] ?? sizes.sm
+            return { root: { '--button-height': s.h, '--button-padding-x': s.px } }
+          },
         }),
       },
       // Inputs (Select, TextInput, …) follow the button radius: square in Editorial.
