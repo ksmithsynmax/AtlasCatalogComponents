@@ -189,7 +189,7 @@ function EditorialSection({
             {hasSubtitle && (
               <Group gap={10} align="center" wrap="nowrap">
                 <Box w={8} h={8} bg={token.primary} style={{ flex: 'none' }} aria-hidden />
-                <Text ff="monospace" tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={KICKER_STYLE}>
+                <Text tt="uppercase" fz={10} fw={500} c={token.textSecondary} style={{ ...KICKER_STYLE, fontFamily: 'var(--atlas-eyebrow-font)' }}>
                   {subtitle}
                 </Text>
                 {onEditSubtitle && (

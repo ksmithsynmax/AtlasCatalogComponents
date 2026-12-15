@@ -737,7 +737,7 @@ function PanelHeader(props: HeaderProps) {
         ...(isMobile ? { display: 'inline-block', maxWidth: '100%' } : { whiteSpace: 'nowrap' }),
       }}
     >
-      <Text ff="monospace" fz={10} fw={500} c={token.textSecondary}>
+      <Text fz={10} fw={500} c={token.textSecondary} style={{ fontFamily: 'var(--atlas-eyebrow-font)' }}>
         {publishedLabel}
       </Text>
     </Box>
@@ -817,12 +817,11 @@ function PanelHeader(props: HeaderProps) {
             <Stack gap={6} mt="lg">
               <Group gap={6} align="center" wrap="nowrap">
                 <Text
-                  ff="monospace"
                   tt="uppercase"
                   fw={500}
                   fz={10}
                   c={token.primary}
-                  style={{ letterSpacing: '0.1em' }}
+                  style={{ letterSpacing: '0.1em', fontFamily: 'var(--atlas-eyebrow-font)' }}
                 >
                   {category}
                 </Text>

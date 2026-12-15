@@ -47,3 +47,29 @@ export const Default: Story = {}
 export const Editable: Story = {
   args: { editable: true },
 }
+
+/**
+ * A filled-out example (read view) showing what a finished Monitor Trends and
+ * Forecast page looks like with real narrative, KPIs, and detail rows — here, a
+ * fictional Baltic crude-export monitor. Everything is still editable from the
+ * Controls panel; toggle Brand / color scheme to restyle it.
+ */
+export const Example: Story = {
+  args: {
+    title: 'Baltic crude export monitor',
+    publishedLabel: 'Updated 14 Dec 2026',
+    description:
+      'Bottom line up front. Seaborne crude liftings from the Baltic jumped to 1.9 Mbbl/d this week, a 12% rise on the four-week average, driven by a cluster of Aframax loadings out of Primorsk — enough to tighten regional tonnage into late December.',
+    kpis: [
+      { label: 'Headline metric', value: '1.9 Mbbl/d' },
+      { label: 'Period change', value: '+12% WoW' },
+      { label: 'Comparison', value: 'vs 1.7 Mbbl/d 4-wk avg' },
+    ],
+    detailRows: [
+      { period: 'Wk 50', metric: '1.90 Mbbl/d', baseline: '1.70 Mbbl/d', change: '+12%' },
+      { period: 'Wk 49', metric: '1.72 Mbbl/d', baseline: '1.70 Mbbl/d', change: '+1%' },
+      { period: 'Wk 48', metric: '1.65 Mbbl/d', baseline: '1.71 Mbbl/d', change: '-4%' },
+      { period: 'Wk 47', metric: '1.58 Mbbl/d', baseline: '1.72 Mbbl/d', change: '-8%' },
+    ],
+  },
+}

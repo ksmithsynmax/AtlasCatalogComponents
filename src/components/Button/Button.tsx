@@ -1,13 +1,22 @@
 import { Button as MantineButton, type ButtonProps as MantineButtonProps } from '@mantine/core'
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
+import type { ComponentPropsWithoutRef, CSSProperties, ElementType } from 'react'
 import { useBrand } from '../../ThemeProvider'
 
 /**
  * Mantine's `Button` styling props (`variant`, `size`, `color`, `leftSection`,
  * …) plus the native `<button>` attributes (`onClick`, `type`, `disabled`, …),
  * so the wrapper stays a drop-in while we iterate on a narrower design-system API.
+ * Also supports Mantine's polymorphic `component` (e.g. `component="a"` for a
+ * download link) so the whole app can route buttons through this one wrapper.
  */
-export type ButtonProps = MantineButtonProps & ComponentPropsWithoutRef<'button'>
+export type ButtonProps = MantineButtonProps &
+  Omit<ComponentPropsWithoutRef<'button'>, 'color'> & {
+    component?: ElementType
+    href?: string
+    download?: string | boolean
+    target?: string
+    rel?: string
+  }
 
 const BD = 'calc(0.0625rem * var(--mantine-scale)) solid'
 /** Hover feedback: overlay this much of a tint color on the resting fill. */
@@ -37,6 +46,7 @@ export function Button({ className, ...props }: ButtonProps) {
   const variant = props.variant ?? 'filled'
   const isFilled = variant === 'filled'
   const isOutline = variant === 'outline'
+  const isSubtle = variant === 'subtle'
 
   // Brand accent: Atlas = teal `primary`, Editorial = monochrome `text`.
   const accent = editorial ? 'var(--color-text)' : 'var(--color-primary)'
@@ -55,7 +65,7 @@ export function Button({ className, ...props }: ButtonProps) {
       root['--button-color'] = accent
       root['--button-bd'] = `${BD} ${accent}`
       root['--button-hover'] = `color-mix(in srgb, ${accent} ${HOVER_TINT}, transparent)`
-    } else {
+    } else if (isSubtle) {
       // Subtle: accent label, no accent border. Atlas rests transparent;
       // Editorial rests on a white `card` fill behind a hairline neutral border.
       // Hover overlays the same accent tint on whichever resting fill applies.
@@ -71,9 +81,18 @@ export function Button({ className, ...props }: ButtonProps) {
     }
   }
 
-  const styles: { label?: CSSProperties } = {}
-  // Filled label: crisp on the bright fill (white / page background).
-  if (isFilled) styles.label = { color: 'var(--button-filled-label)' }
+  const styles: { label?: CSSProperties; section?: CSSProperties } = {}
+  // Filled label + icons: crisp on the bright fill (white / page background).
+  // The section slot (left/right icons) needs the color too, or icons keep the
+  // default light color and clash with the dark label.
+  if (isFilled) {
+    const filledLabel = { color: 'var(--button-filled-label)' }
+    styles.label = filledLabel
+    styles.section = filledLabel
+  }
 
-  return <MantineButton autoContrast={false} vars={vars} styles={styles} className={className} {...props} />
+  // Cast for the polymorphic spread: Mantine's default (button) call signature
+  // rejects `component`/`href`, but the runtime handles them correctly.
+  const Poly = MantineButton as ElementType
+  return <Poly autoContrast={false} vars={vars} styles={styles} className={className} {...props} />
 }

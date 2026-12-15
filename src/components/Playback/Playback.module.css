@@ -209,15 +209,18 @@
   margin: 4px 4px 2px;
 }
 
+/* Each chapter is its own fully rounded pill. The gap between pills comes from
+   the width calc in the component (not a hard border), so every end — inner and
+   outer — reads as a clean rounded cap. */
 .segment {
   position: absolute;
   inset-block: 3px;
   padding: 0;
   border: 0;
-  border-inline-end: 2px solid var(--color-card);
-  border-radius: 2px;
+  border-radius: 999px;
   background-color: var(--segment-color);
-  opacity: 0.4;
+  opacity: 0.55;
+  transition: opacity 120ms ease;
   cursor: pointer;
 }
 
@@ -226,13 +229,17 @@
   opacity: 1;
 }
 
+/* A stop happened here. Neutral and uniform on purpose — the chapter segment
+   carries the color, so the tick just marks the position without competing. */
 .tick {
   position: absolute;
-  inset-block: 0;
+  inset-block: 2px;
   width: 2px;
   margin-inline-start: -1px;
   border-radius: 1px;
+  background-color: var(--color-text);
   box-shadow: 0 0 0 1px var(--color-card);
+  opacity: 0.75;
   pointer-events: none;
 }
 

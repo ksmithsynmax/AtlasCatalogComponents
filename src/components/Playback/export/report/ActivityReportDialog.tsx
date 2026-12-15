@@ -1,4 +1,5 @@
-import { Button, Checkbox, Modal, TextInput } from '@mantine/core'
+import { Checkbox, Modal, TextInput } from '@mantine/core'
+import { Button } from '../../../Button'
 import { Download01 } from '@untitledui/icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { brandAtlasPalette } from '../../../Map/_mapTheme'
@@ -136,8 +137,29 @@ export function ActivityReportDialog({ opened, onClose, playback, config, name =
       opened={opened}
       onClose={close}
       size={1040}
-      radius="lg"
       centered
+      // Follow the template's brand radius (Atlas rounded, Editorial square) and
+      // clip corners, but cap the height and let the body scroll so the footer
+      // buttons are never cut off on short viewports.
+      styles={{
+        content: {
+          overflow: 'hidden',
+          borderRadius: 'var(--atlas-radius)',
+          // Elevated card surface so the modal reads as a panel above the page
+          // (the default maps to the page background, which blends in).
+          backgroundColor: 'var(--color-card)',
+          display: 'flex',
+          flexDirection: 'column',
+          maxHeight: '90dvh',
+        },
+        header: {
+          flexShrink: 0,
+          backgroundColor: 'var(--color-card)',
+          padding: '16px 20px',
+          borderBottom: '1px solid var(--mantine-color-default-border)',
+        },
+        body: { flex: 1, minHeight: 0, overflowY: 'auto', backgroundColor: 'var(--color-card)', padding: 20 },
+      }}
       title={<span className={classes.title}>Activity report</span>}
     >
       <div className={classes.layout}>
@@ -149,9 +171,9 @@ export function ActivityReportDialog({ opened, onClose, playback, config, name =
         </div>
 
         <div className={classes.settings}>
-          <TextInput label="Title" value={title} onChange={(event) => setTitle(event.currentTarget.value)} radius="md" size="xs" />
-          <TextInput label="Subtitle" value={subtitle} onChange={(event) => setSubtitle(event.currentTarget.value)} radius="md" size="xs" />
-          <TextInput label="Dates" value={period} onChange={(event) => setPeriod(event.currentTarget.value)} radius="md" size="xs" />
+          <TextInput label="Title" value={title} onChange={(event) => setTitle(event.currentTarget.value)} size="xs" />
+          <TextInput label="Subtitle" value={subtitle} onChange={(event) => setSubtitle(event.currentTarget.value)} size="xs" />
+          <TextInput label="Dates" value={period} onChange={(event) => setPeriod(event.currentTarget.value)} size="xs" />
 
           <div className={classes.field}>
             <span className={classes.label}>Satellite images</span>
@@ -183,7 +205,6 @@ export function ActivityReportDialog({ opened, onClose, playback, config, name =
                       {on && (
                         <TextInput
                           size="xs"
-                          radius="md"
                           value={captions[stop.id] ?? defaultCaption(stop)}
                           onChange={(event) => setCaptions({ ...captions, [stop.id]: event.currentTarget.value })}
                           aria-label="Caption"
@@ -201,12 +222,11 @@ export function ActivityReportDialog({ opened, onClose, playback, config, name =
       </div>
 
       <div className={classes.footer}>
-        <Button variant="default" radius="xl" onClick={close}>
+        <Button variant="default" onClick={close}>
           Close
         </Button>
         <Button
           variant="default"
-          radius="xl"
           leftSection={<Download01 size={16} />}
           disabled={!ready}
           loading={saving === 'png'}
@@ -215,7 +235,6 @@ export function ActivityReportDialog({ opened, onClose, playback, config, name =
           Download PNG
         </Button>
         <Button
-          radius="xl"
           leftSection={<Download01 size={16} />}
           disabled={!ready}
           loading={saving === 'pdf'}

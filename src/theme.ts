@@ -324,6 +324,11 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       },
       // Inputs (Select, TextInput, …) follow the button radius: square in Editorial.
       Input: { defaultProps: { radius: radii.button } },
+      // Controls follow the button radius too. Driven here (not via inline
+      // `--sc-radius`/`--progress-radius`) because Mantine's own radius vars
+      // would otherwise clobber an inline override.
+      SegmentedControl: { defaultProps: { radius: radii.button } },
+      Progress: { defaultProps: { radius: radii.button } },
       // Dropdown surfaces (menus) follow the card radius: square in Editorial.
       Menu: { defaultProps: { radius: radii.card } },
       // All tooltips follow the design tokens (the arrow inherits the bg).
@@ -375,6 +380,9 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       // Pills and circular controls: fully round in rounded brands, a soft
       // square in boxy ones (so Editorial isn't razor-sharp).
       '--atlas-pill-radius': radii.card === 0 ? '6px' : '999px',
+      // Eyebrow / kicker / meta-label font: Editorial keeps the Briefing mono
+      // stack; Atlas uses its clean sans so those labels match the product UI.
+      '--atlas-eyebrow-font': isEditorial ? SKILL_MONO : ATLAS_SANS,
     },
     light: {
       ...tokenVars(light),

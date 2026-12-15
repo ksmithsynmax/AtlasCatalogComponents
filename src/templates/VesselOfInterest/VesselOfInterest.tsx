@@ -1,7 +1,7 @@
 import { Box, Stack } from '@mantine/core'
 import { useBrand } from '../../ThemeProvider'
 import { Header } from '../../components/Header'
-import { Playback } from '../../components/Playback'
+import { Playback, type PlaybackProps } from '../../components/Playback'
 import { Section } from '../../components/Section'
 import { SideNavReport } from '../../components/SideNav'
 import { token } from '../../theme'
@@ -21,7 +21,7 @@ export const vesselOfInterestDefaults = {
   overviewSubtitle: "The vessel's path, detections and deception.",
   playbackTitle: 'Untitled vessel',
   playbackSubtitle: 'Load a track to replay its path',
-} satisfies Required<Omit<VesselOfInterestProps, 'editable'>>
+} satisfies Required<Omit<VesselOfInterestProps, 'editable' | 'playback'>>
 
 export interface VesselOfInterestProps {
   /**
@@ -44,6 +44,12 @@ export interface VesselOfInterestProps {
   playbackTitle?: string
   /** Subtitle shown inside the Playback canvas. */
   playbackSubtitle?: string
+  /**
+   * Extra {@link Playback} props spread onto the canvas — e.g. a real `track`,
+   * `stops`, `describe`, and export config to replay an actual vessel. Omit for
+   * the empty starter canvas. Anything set here overrides the base props above.
+   */
+  playback?: Partial<PlaybackProps>
 }
 
 /**
@@ -63,6 +69,7 @@ export function VesselOfInterest({
   overviewSubtitle = vesselOfInterestDefaults.overviewSubtitle,
   playbackTitle = vesselOfInterestDefaults.playbackTitle,
   playbackSubtitle = vesselOfInterestDefaults.playbackSubtitle,
+  playback,
 }: VesselOfInterestProps) {
   const { brand } = useBrand()
   const isEditorial = brand === 'editorial'
@@ -82,6 +89,7 @@ export function VesselOfInterest({
         subjectLabel="vessel"
         stopLabel="detection"
         height={560}
+        {...playback}
       />
     </Section>
   )

@@ -42,3 +42,24 @@ export const Default: Story = {}
 export const Editable: Story = {
   args: { editable: true },
 }
+
+/**
+ * A filled-out example (read view) showing what a finished Area of Interest
+ * looks like with real narrative and headline numbers — here, a fictional watch
+ * on the Niger Delta terminal approaches. Everything is still editable from the
+ * Controls panel; toggle Brand / color scheme to restyle it.
+ */
+export const Example: Story = {
+  args: {
+    title: 'North Sea — Central Graben',
+    description:
+      'Bottom line up front. Production traffic across the Central Graben held steady this week, but two supply vessels loitered near unmanned platforms outside their scheduled windows and one facility logged repeated AIS gaps — a pattern worth watching ahead of the next crew-change rotation.',
+    overviewSubtitle: 'Headline numbers and the basin map.',
+    kpis: [
+      { label: 'Vessels in area', value: '642' },
+      { label: 'Wells in area', value: '471' },
+      { label: 'Facilities in area', value: '38' },
+      { label: 'Notable events', value: '4' },
+    ],
+  },
+}

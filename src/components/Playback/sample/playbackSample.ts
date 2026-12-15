@@ -220,6 +220,14 @@ const chapters: PlaybackChapter[] = [
     color: DET_STS,
     icon: theiaIcons.sts,
   },
+  {
+    id: 'ch-resumed',
+    start: at(SPOOF_TO),
+    title: 'Genuine track resumed',
+    summary: 'AIS resumes with a position that matches imagery; the vessel heads back toward Hormuz.',
+    color: DET_AIS,
+    icon: theiaIcons.ais,
+  },
 ]
 
 const headingAt = (day: number) => {

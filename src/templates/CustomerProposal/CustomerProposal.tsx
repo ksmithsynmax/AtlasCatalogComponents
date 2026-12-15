@@ -62,6 +62,10 @@ export const customerProposalDefaults = {
   publishedLabel: 'Prepared [date] · Valid until [date]',
   description:
     'Bottom line for this proposal. Name a customer, a product, and a scope in chat and Atlas replaces this with the fit, the offer, and the next step.',
+  achieveBody:
+    'Describe the decision or outcome the customer is working toward. Name it in chat and Atlas fills this in.',
+  helpsBody:
+    'Explain the capability that supports that goal and the outcome it drives for the customer.',
   scope: SCOPE,
   useCaseColumns: USE_CASE_COLUMNS,
   useCaseRows: USE_CASE_ROWS,
@@ -84,6 +88,10 @@ export interface CustomerProposalProps {
   publishedLabel?: string
   /** Header lead paragraph. */
   description?: string
+  /** Body text for the "What you want to achieve" overview card. */
+  achieveBody?: string
+  /** Body text for the "How the product helps" overview card. */
+  helpsBody?: string
   /** Label + value lines in the "Proposed scope" card. */
   scope?: ScopeLine[]
   /** Columns for the "Customer use cases" table. */
@@ -112,6 +120,8 @@ export function CustomerProposal({
   title = customerProposalDefaults.title,
   publishedLabel = customerProposalDefaults.publishedLabel,
   description = customerProposalDefaults.description,
+  achieveBody = customerProposalDefaults.achieveBody,
+  helpsBody = customerProposalDefaults.helpsBody,
   scope = customerProposalDefaults.scope,
   useCaseColumns = customerProposalDefaults.useCaseColumns,
   useCaseRows = customerProposalDefaults.useCaseRows,
@@ -148,6 +158,22 @@ export function CustomerProposal({
   // transparent so that surface shows through. Atlas keeps each as its own
   // bordered card, so it needs no override.
   const overviewSurface = isEditorial ? 'transparent' : undefined
+
+  // A paragraph of body copy for an overview card, with an edit pencil beside it
+  // in edit mode (mirroring the proposed-scope lines below).
+  const cardBody = (text: string, label: string) => (
+    <Group gap={6} align="flex-start" wrap="nowrap">
+      <Text fz="sm" c={token.textSecondary} style={{ flex: 1 }}>
+        {text}
+      </Text>
+      {editable && (
+        <ActionIcon variant="subtle" color="gray" size="sm" aria-label={label} onClick={noop}>
+          <Edit05 size={15} color={token.textSecondary} />
+        </ActionIcon>
+      )}
+    </Group>
+  )
+
   const overviewBody = (
     <Stack gap={componentGap}>
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={componentGap}>
@@ -157,7 +183,7 @@ export function CustomerProposal({
           background={overviewSurface}
           {...sectionEdit}
         >
-          <></>
+          {cardBody(achieveBody, 'Edit what you want to achieve')}
         </Section>
         <Section
           title="How the product helps"
@@ -165,7 +191,7 @@ export function CustomerProposal({
           background={overviewSurface}
           {...sectionEdit}
         >
-          <></>
+          {cardBody(helpsBody, 'Edit how the product helps')}
         </Section>
       </SimpleGrid>
 

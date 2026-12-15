@@ -14,9 +14,7 @@
 .stage {
   display: flex;
   justify-content: center;
-  padding: 12px;
-  border-radius: var(--mantine-radius-md);
-  background-color: var(--color-background);
+  padding: 4px 0 8px;
 }
 
 .page {
@@ -24,8 +22,11 @@
   height: min(640px, 68vh);
   max-width: 100%;
   overflow: hidden;
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-radius);
   background-color: var(--color-card);
+  /* Frame the clip so its edges stay visible against the stage in both schemes. */
+  border: 1px solid var(--mantine-color-default-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .canvas {
@@ -44,13 +45,17 @@
   text-align: center;
 }
 
+/* The controls live in their own card on the darker page-background tone, so
+   they read as a distinct panel against the card-surface modal. */
 .settings {
   display: flex;
   flex-direction: column;
   gap: 12px;
   max-height: min(664px, calc(68vh + 24px));
   overflow-y: auto;
-  padding-inline-end: 4px;
+  padding: 16px;
+  background-color: var(--color-background);
+  border-radius: var(--atlas-radius);
 }
 
 .field {
@@ -85,7 +90,7 @@
   gap: 8px;
   padding: 8px;
   border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-radius);
 }
 
 .image[data-on] {
@@ -103,7 +108,7 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-button-radius);
   object-fit: cover;
 }
 
@@ -128,11 +133,20 @@
   font-size: var(--mantine-font-size-xs);
 }
 
+/* Pinned to the bottom of the scrolling body so the buttons are never cut off;
+   the content above scrolls under it. */
 .footer {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 20px;
+  /* Break out of the body's 20px padding so the border spans the full modal
+     width like the header; re-add padding so the buttons stay aligned. */
+  margin: 20px -20px -20px;
+  padding: 12px 20px 20px;
+  background-color: var(--color-card);
+  border-top: 1px solid var(--mantine-color-default-border);
 }
 
 @media (max-width: 820px) {

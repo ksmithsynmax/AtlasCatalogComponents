@@ -7,9 +7,7 @@
 .frame {
   display: flex;
   justify-content: center;
-  padding: 12px;
-  border-radius: var(--mantine-radius-md);
-  background-color: var(--color-background);
+  padding: 4px 0 8px;
 }
 
 /* Tall and square formats share one height; wide ones fill the width instead. */
@@ -18,8 +16,11 @@
   height: min(320px, 36vh);
   max-width: 100%;
   overflow: hidden;
-  border-radius: var(--mantine-radius-sm);
+  border-radius: var(--atlas-radius);
   background-color: var(--color-card);
+  /* Frame the clip so its edges stay visible against the mat in both schemes. */
+  border: 1px solid var(--mantine-color-default-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 .screen[data-wide] {
@@ -66,7 +67,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border-radius: var(--mantine-radius-md);
+  border-radius: var(--atlas-radius);
   background-color: var(--color-background);
 }
 
@@ -99,9 +100,18 @@ p.hint {
   font-size: var(--mantine-font-size-xs);
 }
 
+/* Pinned to the bottom of the scrolling body so the buttons are never cut off;
+   the content above scrolls under it. */
 .footer {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 20px;
+  /* Break out of the body's 20px padding so the border spans the full modal
+     width like the header; re-add padding so the buttons stay aligned. */
+  margin: 32px -20px -20px;
+  padding: 12px 20px 20px;
+  background-color: var(--color-card);
+  border-top: 1px solid var(--mantine-color-default-border);
 }

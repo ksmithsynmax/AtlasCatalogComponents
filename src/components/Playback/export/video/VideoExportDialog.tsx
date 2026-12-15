@@ -1,9 +1,11 @@
-import { Button, Modal, Progress, SegmentedControl, Select, Switch, Textarea } from '@mantine/core'
+// Select, Switch, Textarea are only used by the hidden Narrator controls (see below).
+import { Modal, Progress, SegmentedControl } from '@mantine/core'
+import { Button } from '../../../Button'
 import { Download01, RefreshCw01 } from '@untitledui/icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { brandAtlasPalette, type AtlasScheme } from '../../../Map/_mapTheme'
 import { useBrand } from '../../../../ThemeProvider'
-import { canExportVideo, createVideoComposer, exportPlaybackVideo, videoLength, type VideoPlayback } from './exportVideo'
+import { canExportVideo, createVideoComposer, exportPlaybackVideo, type VideoPlayback } from './exportVideo'
 import { defaultNarration, narrationAvailable, NARRATOR_VOICES } from './narration'
 import { VIDEO_LAYOUTS, type VideoAspect, type VideoBranding } from './overlays'
 import classes from './VideoExportDialog.module.css'
@@ -46,17 +48,16 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
   const coverKey = `${aspect}|${seconds}|${scheme}|${brand}`
   const cover = covers[coverKey] ?? null
   const supported = support[aspect] ?? null
-  const length = useMemo(() => Math.round(videoLength(playback, Number(seconds))), [playback, seconds])
 
   const [narrationReady, setNarrationReady] = useState<boolean | null>(null)
   // On by default once a key is found; null until the user chooses.
-  const [narrateChoice, setNarrateChoice] = useState<boolean | null>(null)
+  // The setters below are only used by the hidden Narrator controls (see below).
+  const [narrateChoice] = useState<boolean | null>(null)
   const narrating = Boolean(narrationReady && (narrateChoice ?? true))
-  const [voiceId, setVoiceId] = useState(NARRATOR_VOICES[0].value)
+  const [voiceId] = useState(NARRATOR_VOICES[0].value)
   const slots = useMemo(() => defaultNarration(playback, playback.chapters ?? [], branding), [playback, branding])
-  const [edits, setEdits] = useState<Record<number, string>>({})
+  const [edits] = useState<Record<number, string>>({})
   const lines = slots.map((slot, index) => edits[index] ?? slot.text)
-  const characters = lines.reduce((sum, line) => sum + line.trim().length, 0)
 
   useEffect(() => {
     if (opened && narrationReady === null) narrationAvailable().then(setNarrationReady)
@@ -124,7 +125,35 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
   const fileName = `${slug(playback.title ?? 'playback')}-${aspect.replace(':', 'x')}.mp4`
 
   return (
-    <Modal opened={opened} onClose={close} size={560} radius="lg" centered title={<span className={classes.title}>Create video</span>}>
+    <Modal
+      opened={opened}
+      onClose={close}
+      size={560}
+      centered
+      // Follow the template's brand radius (Atlas rounded, Editorial square) and
+      // clip corners, but cap the height and let the body scroll so the footer
+      // buttons are never cut off on short viewports.
+      styles={{
+        content: {
+          overflow: 'hidden',
+          borderRadius: 'var(--atlas-radius)',
+          // Elevated card surface so the modal reads as a panel above the page
+          // (the default maps to the page background, which blends in).
+          backgroundColor: 'var(--color-card)',
+          display: 'flex',
+          flexDirection: 'column',
+          maxHeight: '90dvh',
+        },
+        header: {
+          flexShrink: 0,
+          backgroundColor: 'var(--color-card)',
+          padding: '16px 20px',
+          borderBottom: '1px solid var(--mantine-color-default-border)',
+        },
+        body: { flex: 1, minHeight: 0, overflowY: 'auto', backgroundColor: 'var(--color-card)', padding: 20 },
+      }}
+      title={<span className={classes.title}>Create video</span>}
+    >
       <div className={classes.frame}>
         <div
           className={classes.screen}
@@ -146,26 +175,23 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
         <>
           <div className={classes.field}>
             <span className={classes.label}>Format</span>
-            <SegmentedControl fullWidth radius="xl" value={aspect} onChange={(value) => setAspect(value as VideoAspect)} data={ASPECTS} />
-            <span className={classes.hint}>
-              {layout.width} × {layout.height} · {layout.label.split(' · ')[1]}
-            </span>
+            <SegmentedControl
+              fullWidth
+              value={aspect}
+              onChange={(value) => setAspect(value as VideoAspect)}
+              data={ASPECTS}
+            />
           </div>
           <div className={classes.field}>
             <span className={classes.label}>Length</span>
             <SegmentedControl
               fullWidth
-              radius="xl"
               value={seconds}
               onChange={setSeconds}
               data={LENGTHS.map((value) => ({ value, label: `${value} s` }))}
             />
-            <span className={classes.hint}>
-              {narrating
-                ? `At least ${length} s. Chapters stretch so every narrated line finishes.`
-                : `${length} s: a title card, one caption per chapter, then an end card. Silent MP4.`}
-            </span>
           </div>
+          {/* Narrator controls hidden for now — no TTS proxy wired up yet.
           <div className={classes.field}>
             <div className={classes.labelRow}>
               <span className={classes.label}>Narrator</span>
@@ -185,7 +211,7 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
             )}
             {narrating && (
               <>
-                <Select data={NARRATOR_VOICES} value={voiceId} onChange={(value) => value && setVoiceId(value)} allowDeselect={false} radius="md" />
+                <Select data={NARRATOR_VOICES} value={voiceId} onChange={(value) => value && setVoiceId(value)} allowDeselect={false} />
                 <div className={classes.script}>
                   {slots.map((slot, index) => (
                     <Textarea
@@ -197,7 +223,6 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
                       minRows={1}
                       maxRows={4}
                       size="xs"
-                      radius="md"
                     />
                   ))}
                 </div>
@@ -215,14 +240,15 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
               </>
             )}
           </div>
+          */}
           {supported === false && (
             <p className={classes.error}>This browser can't encode H.264 video at this size. Try Chrome or Edge.</p>
           )}
           <div className={classes.footer}>
-            <Button variant="default" radius="xl" onClick={close}>
+            <Button variant="default" onClick={close}>
               Cancel
             </Button>
-            <Button radius="xl" onClick={start} disabled={!supported}>
+            <Button onClick={start} disabled={!supported}>
               Render video
             </Button>
           </div>
@@ -235,11 +261,14 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
             <span className={classes.label}>
               {render.stage === 'voicing' ? 'Recording narration…' : `Rendering · ${Math.round(render.progress * 100)}%`}
             </span>
-            <Progress value={render.stage === 'voicing' ? 100 : render.progress * 100} radius="xl" animated={render.progress < 1} />
+            <Progress
+              value={render.stage === 'voicing' ? 100 : render.progress * 100}
+              animated={render.progress < 1}
+            />
             <span className={classes.hint}>Keep this tab open. Frames are drawn faster than real time.</span>
           </div>
           <div className={classes.footer}>
-            <Button variant="default" radius="xl" onClick={() => abort.current?.abort()}>
+            <Button variant="default" onClick={() => abort.current?.abort()}>
               Cancel
             </Button>
           </div>
@@ -252,10 +281,10 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
             {fileName} · {(render.blob.size / 1e6).toFixed(1)} MB
           </p>
           <div className={classes.footer}>
-            <Button variant="default" radius="xl" leftSection={<RefreshCw01 size={16} />} onClick={() => setRender({ state: 'setup' })}>
+            <Button variant="default" leftSection={<RefreshCw01 size={16} />} onClick={() => setRender({ state: 'setup' })}>
               Change settings
             </Button>
-            <Button component="a" href={render.url} download={fileName} radius="xl" leftSection={<Download01 size={16} />}>
+            <Button component="a" href={render.url} download={fileName} leftSection={<Download01 size={16} />}>
               Download MP4
             </Button>
           </div>
@@ -266,7 +295,7 @@ export function VideoExportDialog({ opened, onClose, playback, branding, scheme 
         <>
           <p className={classes.error}>The video couldn't be rendered: {render.message}</p>
           <div className={classes.footer}>
-            <Button variant="default" radius="xl" onClick={() => setRender({ state: 'setup' })}>
+            <Button variant="default" onClick={() => setRender({ state: 'setup' })}>
               Back
             </Button>
           </div>

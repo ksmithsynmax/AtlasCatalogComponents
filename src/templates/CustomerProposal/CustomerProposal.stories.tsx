@@ -15,6 +15,8 @@ const meta = {
     title: { control: 'text', table: { category: 'Header' } },
     publishedLabel: { control: 'text', table: { category: 'Header' } },
     description: { control: 'text', table: { category: 'Header' } },
+    achieveBody: { control: 'text', table: { category: 'Proposal overview' } },
+    helpsBody: { control: 'text', table: { category: 'Proposal overview' } },
     scope: { control: 'object', table: { category: 'Proposal overview' } },
     useCaseColumns: { control: 'object', table: { category: 'Use cases table' } },
     useCaseRows: { control: 'object', table: { category: 'Use cases table' } },
@@ -46,4 +48,52 @@ export const Default: Story = {}
  */
 export const Editable: Story = {
   args: { editable: true },
+}
+
+/**
+ * A filled-out example (read view) showing what a finished Customer Proposal
+ * looks like with real scope, use cases, and pricing — here, a fictional offer
+ * to "Meridian Commodities". Everything is still editable from the Controls
+ * panel; toggle Brand / color scheme to restyle it.
+ */
+export const Example: Story = {
+  args: {
+    title: 'Maritime risk monitoring for Meridian Commodities',
+    publishedLabel: 'Prepared 15 Dec 2026 · Valid until 31 Jan 2027',
+    description:
+      'Meridian trades crude and refined products through the Arabian Gulf and Red Sea and needs to screen counterparties and cargoes before fixing. Atlas gives their chartering and compliance desks a shared view of vessel behavior, voyage history, and chokepoint disruptions — proposed below as a two-area subscription with room to expand.',
+    achieveBody:
+      'Meridian wants to clear vessels and cargoes for sanctions and risk exposure before committing to a fixture, without slowing the chartering desk down.',
+    helpsBody:
+      'Atlas surfaces each vessel’s AIS gaps, dark STS history, and voyage provenance in one view, so compliance can clear or flag tonnage in minutes.',
+    scope: [
+      { label: 'Product', value: 'Atlas maritime intelligence — crude & products' },
+      { label: 'Coverage', value: 'Arabian Gulf, Red Sea, and East African approaches' },
+      { label: 'Deliverables', value: 'Live dashboards, weekly briefings, and analyst support' },
+    ],
+    useCaseRows: [
+      {
+        useCase: 'Screen counterparties before fixtures',
+        helps: 'Flag vessels with AIS gaps or dark STS history',
+        outcome: 'Avoid sanctioned or high-risk tonnage',
+      },
+      {
+        useCase: 'Verify cargo origin',
+        helps: 'Reconstruct voyage history and loading points',
+        outcome: 'Document provenance for compliance',
+      },
+      {
+        useCase: 'Track regional disruptions',
+        helps: 'Alert on loitering and reroutes near chokepoints',
+        outcome: 'Anticipate delays and reprice freight',
+      },
+    ],
+    pricingRows: [
+      { item: 'Areas', proposed: '3 areas', expanded: '5 areas' },
+      { item: 'User seats', proposed: '8 seats', expanded: '15 seats' },
+      { item: 'Coverage at $4,000 per area', proposed: '$12,000', expanded: '$20,000' },
+      { item: 'Access at $200 per seat', proposed: '$1,600', expanded: '$3,000' },
+      { item: 'Annual estimate', proposed: '$13,600', expanded: '$23,000' },
+    ],
+  },
 }

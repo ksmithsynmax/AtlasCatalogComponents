@@ -1,7 +1,8 @@
 import '../Map/lib/maplibre'
 import { FlyToInterpolator, MapView, type MapViewState as DeckViewState } from '@deck.gl/core'
 import DeckGL from '@deck.gl/react'
-import { ActionIcon, Box, Button, Select, Slider, Tooltip, UnstyledButton, useComputedColorScheme } from '@mantine/core'
+import { ActionIcon, Box, Select, Slider, Tooltip, UnstyledButton, useComputedColorScheme } from '@mantine/core'
+import { Button } from '../Button'
 import { useClipboard, useElementSize } from '@mantine/hooks'
 import { Check, FastBackward, Link01, Play, SkipBack, SkipForward, XClose } from '@untitledui/icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -428,10 +429,11 @@ function LoadedPlayback({
             {active && (
               <Button
                 size="xs"
-                radius="sm"
-                color={token.primary}
                 className={classes.follow}
-                style={{ borderRadius: 'var(--atlas-pill-radius)', ...(follow ? {} : IDLE_FOLLOW_STYLE) }}
+                style={{
+                  borderRadius: brand === 'editorial' ? '0' : 'var(--atlas-pill-radius)',
+                  ...(follow ? {} : IDLE_FOLLOW_STYLE),
+                }}
                 aria-pressed={follow}
                 onClick={() => toggleFollow(!follow)}
               >
@@ -462,7 +464,9 @@ function LoadedPlayback({
                         style={
                           {
                             left: `${fraction(chapter.start) * 100}%`,
-                            width: `${(fraction(until) - fraction(chapter.start)) * 100}%`,
+                            // Subtract a few px so adjacent pills have a real gap
+                            // between them and every end stays cleanly rounded.
+                            width: `calc(${(fraction(until) - fraction(chapter.start)) * 100}% - 3px)`,
                             '--segment-color': playbackCss(chapter.color),
                           } as React.CSSProperties
                         }
@@ -477,7 +481,7 @@ function LoadedPlayback({
                     component="span"
                     key={item.id}
                     className={classes.tick}
-                    style={{ left: `${fraction(item.t) * 100}%`, backgroundColor: playbackCss(item.color) }}
+                    style={{ left: `${fraction(item.t) * 100}%` }}
                   />
                 ))}
               </Box>
@@ -608,6 +612,7 @@ function EmptyPlayback({
   accent = 'text',
   loading = false,
 }: Pick<PlaybackProps, 'title' | 'subtitle' | 'height' | 'stopLabel' | 'subjectLabel' | 'accent' | 'loading'>) {
+  const { brand } = useBrand()
   const scheme = useComputedColorScheme('dark')
   const views = useMemo(() => new MapView({ repeat: true }), [])
   const { ref: rootRef, width: rootWidth } = useElementSize()
@@ -667,7 +672,7 @@ function EmptyPlayback({
               <ActionIcon
                 size={40}
                 radius="sm"
-                style={{ borderRadius: 'var(--atlas-pill-radius)' }}
+                style={{ borderRadius: brand === 'editorial' ? '0' : 'var(--atlas-pill-radius)' }}
                 color={token.primary}
                 className={classes.play}
                 aria-label="Play"
