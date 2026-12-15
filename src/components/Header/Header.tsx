@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode, type Ref
 import {
   ActionIcon,
   Box,
-  Button,
   Group,
   Menu,
   Paper,
@@ -13,6 +12,7 @@ import {
   Title,
   UnstyledButton,
 } from '@mantine/core'
+import { Button } from '../Button'
 import {
   Check,
   ChevronDown,
@@ -864,19 +864,6 @@ function PanelHeader(props: HeaderProps) {
 const META_STYLE = { letterSpacing: '0.1em' as const }
 
 /**
- * Editorial hero buttons: solid page-background fill (so a background image
- * can't bleed through), thin muted border (derived from tokens), `text` label,
- * square corners (from the brand radius).
- */
-const HERO_BUTTON_STYLES = {
-  root: {
-    backgroundColor: token.background,
-    borderColor: 'var(--mantine-color-default-border)',
-    color: token.text,
-  },
-} as const
-
-/**
  * Boxy dark-mode switch: square track with a `text`-colored border and a
  * square `text` thumb. Solid page-background fill so a background image can't
  * bleed through behind the track.
@@ -1333,10 +1320,10 @@ function HeroHeader(props: HeaderProps) {
                 </Group>
               ) : (
                 <Group gap="md" align="center" wrap="nowrap" style={{ marginLeft: 'auto' }}>
-                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES} onClick={openScoring}>
+                  <Button variant="subtle" size="md" onClick={openScoring}>
                     {scoringLabel}
                   </Button>
-                  <Button variant="default" size="sm" styles={HERO_BUTTON_STYLES}>
+                  <Button variant="subtle" size="md">
                     {helpLabel}
                   </Button>
                   <Group gap={12} align="center" wrap="nowrap">

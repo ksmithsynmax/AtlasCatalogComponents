@@ -65,11 +65,12 @@ export const Default: Story = {
 }
 
 /**
- * Edit state: the rail reveals its drag handle and an "Add a page" control
- * (supplying `onAddPage`), for building the report page by page.
+ * Edit state: the rail reveals its drag handle, a per-page rename pencil
+ * (supplying `onEditLabel`), and an "Add a page" control (supplying
+ * `onAddPage`), for building the report page by page.
  */
 export const Editable: Story = {
-  args: { editable: true, onAddPage: fn() },
+  args: { editable: true, onEditLabel: fn(), onAddPage: fn() },
   decorators: [framed],
 }
 
