@@ -4,6 +4,7 @@ import { TheiaLogo } from './Theia'
 import { VulcanLogo } from './Vulcan'
 import { HyperionLogo } from './Hyperion'
 import { BasinIQLogo } from './BasinIQ'
+import { AtlasLogo } from './Atlas'
 
 /** One catalog logo: a display name plus the logo as an SVG React component. */
 export interface LogoEntry {
@@ -24,4 +25,5 @@ export const logos: LogoEntry[] = [
   { name: 'Vulcan', Component: VulcanLogo },
   { name: 'Hyperion', Component: HyperionLogo },
   { name: 'BasinIQ', Component: BasinIQLogo },
+  { name: 'Atlas', Component: AtlasLogo },
 ]
