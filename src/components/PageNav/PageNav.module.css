@@ -1,0 +1,43 @@
+/* The bar itself: a full-width row with the card surface and a hairline bottom
+   border. `position: relative` anchors the centered-links layout. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  background-color: var(--color-card);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Right-aligned: push the links against the right edge (actions, if any, follow). */
+.links[data-align='right'] {
+  margin-inline-start: auto;
+}
+
+/* Centered: pin the links to the bar's center, independent of logo/actions width. */
+.links[data-align='center'] {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+}
