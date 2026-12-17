@@ -1,0 +1,111 @@
+/* ------------------------------------------------------------------ */
+/* Editorial variant — a flat half-circle arc with square ends, a limit */
+/* tick, a blue fill that turns red past the limit, and a big figure.   */
+/* A compact linear meter covers lists / tight spaces. Tokens only.     */
+/* ------------------------------------------------------------------ */
+
+.arcWrap {
+  position: relative;
+  width: 100%;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The figure sits in the lower center of the arc, above the baseline. */
+.center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  pointer-events: none;
+}
+
+.value {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: 20px;
+  font-weight: 500;
+  margin-left: 3px;
+  color: var(--color-text-secondary);
+}
+
+/* Label under the arc: mono, uppercase, letter-spaced. */
+.label {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* One grey line of context (Limit 85% / N points above…). */
+.context {
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* The colored square before the context line (warning / error). */
+.square {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Linear meter                                                         */
+/* ------------------------------------------------------------------ */
+
+/* Square-ended track; blue fill, red excess, a thin text-colored tick. */
+.track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  background-color: var(--color-accent-1);
+}
+
+.fillBlue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-color: var(--color-primary);
+}
+
+.fillRed {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-color: var(--color-error);
+}
+
+.ltick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background-color: var(--color-text);
+}
+
+.linearLabel {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
