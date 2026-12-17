@@ -12,6 +12,8 @@ import {
 } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 
+import '@fontsource-variable/inter'
+import '@fontsource-variable/jetbrains-mono'
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
 

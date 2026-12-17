@@ -314,7 +314,7 @@ function BuilderTable({
 /* Report variant (Editorial)                                          */
 /* ------------------------------------------------------------------ */
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+const MONO = 'var(--mantine-font-family-monospace)'
 
 /** Resolve a cell's color/weight/font from its column tone. */
 function toneStyle(tone: CellTone = 'default') {
