@@ -1,0 +1,138 @@
+/* ------------------------------------------------------------------ */
+/* Editorial variant — a heat table where colour shows how each value   */
+/* compares to its row's own average: blue above, cold grey below, in   */
+/* three steps each (never green/red). Every cell also prints the signed */
+/* difference, so colour is never the only cue. 2px gaps instead of grid */
+/* lines, mono numbers, sticky row labels, horizontal scroll. Tokens only.*/
+/* ------------------------------------------------------------------ */
+
+.panel {
+  composes: panel from '../editorialPanel.module.css';
+}
+
+.eyebrow {
+  composes: eyebrow from '../editorialPanel.module.css';
+}
+
+/* Header: eyebrow + legend on one row, the finding headline below. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+/* Legend: "Below average" [7 swatches] "Above average". */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.legendSwatches {
+  display: flex;
+  gap: 2px;
+}
+
+.legendSquare {
+  width: 16px;
+  height: 16px;
+}
+
+.legendLabel {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* The scroll area clips the table; row labels stay pinned while it scrolls. */
+.scroll {
+  overflow-x: auto;
+  padding: 0 16px;
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  background-color: var(--color-card);
+}
+
+.colHead {
+  padding: 4px 10px 8px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Pinned row-label column (and the top-left corner). */
+.rowHead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 8px 16px 8px 0;
+  background-color: var(--color-card);
+  text-align: left;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* A data cell; background is set inline per its level + direction. */
+.cell {
+  min-width: 72px;
+  padding: 8px 10px;
+  text-align: center;
+  cursor: default;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+.cellValue {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cellDelta {
+  margin-top: 2px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+}
+
+.noData {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+/* The grey explainer line under the table. */
+.caption {
+  padding: 14px 16px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
