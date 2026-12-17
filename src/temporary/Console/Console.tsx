@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Box, Group, Stack, Text } from '@mantine/core'
 import { Button } from '../../components/Button'
 import { ChartCard } from '../../charts/ChartCard'
+import { useBrand } from '../../ThemeProvider'
 import { token } from '../../theme'
+import classes from './Console.module.css'
 
 /**
  * TEMPORARY COMPONENT — kept only so existing dashboards that already reference a
@@ -53,7 +55,20 @@ const DEFAULT_JOB: ConsoleLine[] = [
 const timestamp = () =>
   new Date().toLocaleTimeString('en-GB', { hour12: false })
 
-export function Console({
+/** mm:ss elapsed for the running status. */
+const fmtElapsed = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+
+/**
+ * Picks the brand presentation: Editorial gets the flat status-header panel;
+ * Atlas keeps its existing ChartCard-wrapped console, unchanged.
+ */
+export function Console(props: ConsoleProps) {
+  const { brand } = useBrand()
+  return brand === 'editorial' ? <EditorialConsole {...props} /> : <AtlasConsole {...props} />
+}
+
+function AtlasConsole({
   title = 'Console',
   runLabel = 'Run demo job',
   job = DEFAULT_JOB,
@@ -126,5 +141,130 @@ export function Console({
         </Box>
       </Stack>
     </ChartCard>
+  )
+}
+
+/** Editorial level styling: INFO quiet; WARN/ERROR bold with a colored square. */
+const EDITORIAL_LEVEL: Record<ConsoleLevel, { color: string; square: boolean; strong: boolean }> = {
+  info: { color: token.textSecondary, square: false, strong: false },
+  warn: { color: token.warning, square: true, strong: true },
+  error: { color: token.error, square: true, strong: true },
+  done: { color: token.success, square: false, strong: false },
+}
+
+/**
+ * Editorial console: a flat panel with a mono-caps status header
+ * (`CONSOLE · IDLE` / `RUNNING · 00:02` / a colored square + `FAILED · EXIT 1`),
+ * a fixed-width run button (three pulsing squares while running, so the bar
+ * never shifts), and a log body. Levels follow the palette — INFO grey, WARN
+ * uses `warning`, ERROR uses `error`, a finished run uses `success`. Tokens only.
+ */
+function EditorialConsole({
+  title = 'Console',
+  runLabel = 'Run demo job',
+  job = DEFAULT_JOB,
+  height = 240,
+}: ConsoleProps) {
+  const [lines, setLines] = useState<(ConsoleLine & { ts: string })[]>([])
+  const [status, setStatus] = useState<'idle' | 'running' | 'done'>('idle')
+  const [elapsed, setElapsed] = useState(0)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const jobTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+  const clockTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  // Pin to the newest line; clean up timers on unmount.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [lines])
+  useEffect(
+    () => () => {
+      if (jobTimer.current) clearInterval(jobTimer.current)
+      if (clockTimer.current) clearInterval(clockTimer.current)
+    },
+    [],
+  )
+
+  const runJob = () => {
+    if (status === 'running') return
+    setStatus('running')
+    setLines([])
+    setElapsed(0)
+    const start = Date.now()
+    clockTimer.current = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000)
+    let index = 0
+    jobTimer.current = setInterval(() => {
+      const entry = job[index]
+      setLines((prev) => [...prev, { ...entry, ts: timestamp() }])
+      index += 1
+      if (index >= job.length) {
+        if (jobTimer.current) clearInterval(jobTimer.current)
+        if (clockTimer.current) clearInterval(clockTimer.current)
+        setStatus('done')
+      }
+    }, 550)
+  }
+
+  // Outcome drives the header square + status word once finished.
+  const hasError = lines.some((l) => l.level === 'error')
+  const hasWarn = lines.some((l) => l.level === 'warn')
+  const outcomeColor = hasError ? token.error : hasWarn ? token.warning : token.success
+  const statusText =
+    status === 'idle'
+      ? 'IDLE'
+      : status === 'running'
+        ? `RUNNING · ${fmtElapsed(elapsed)}`
+        : hasError
+          ? 'FAILED · EXIT 1'
+          : 'DONE'
+
+  return (
+    <Box className={classes.panel}>
+      <Box className={classes.header}>
+        <Box className={classes.headerLeft}>
+          <span className={classes.eyebrow}>{title}</span>
+          {status === 'done' && <Box className={classes.square} style={{ backgroundColor: outcomeColor }} />}
+          <span className={classes.eyebrow}>{statusText}</span>
+        </Box>
+        <Button size="xs" className={classes.runButton} onClick={runJob} aria-busy={status === 'running'}>
+          {status === 'running' ? (
+            <span className={classes.pulse} aria-label="Running">
+              <span className={classes.pulseDot} />
+              <span className={classes.pulseDot} />
+              <span className={classes.pulseDot} />
+            </span>
+          ) : status === 'idle' ? (
+            runLabel
+          ) : (
+            'Run again'
+          )}
+        </Button>
+      </Box>
+
+      <Box className={classes.divider} />
+
+      <Box ref={scrollRef} className={classes.body} style={{ height }} aria-live="polite">
+        {lines.length === 0 ? (
+          <div className={classes.empty}>No output yet. Run the job to see logs.</div>
+        ) : (
+          lines.map((line, index) => {
+            const lvl = EDITORIAL_LEVEL[line.level]
+            return (
+              <div key={index} className={classes.line}>
+                <span className={classes.ts}>{line.ts} </span>
+                {lvl.square && <span className={classes.levelSquare} style={{ backgroundColor: lvl.color }} />}
+                <span style={{ color: lvl.color, fontWeight: lvl.strong ? 700 : 400 }}>
+                  {line.level.toUpperCase()}
+                </span>
+                <span style={{ color: token.text, fontWeight: lvl.strong ? 700 : 400 }}>
+                  {'  '}
+                  {line.text}
+                </span>
+              </div>
+            )
+          })
+        )}
+      </Box>
+    </Box>
   )
 }
