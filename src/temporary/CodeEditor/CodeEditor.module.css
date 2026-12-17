@@ -7,3 +7,147 @@
 .highlight::-webkit-scrollbar {
   display: none;
 }
+
+/* ------------------------------------------------------------------ */
+/* Editorial variant — a flat panel with a header, a line-number       */
+/* gutter, and read-only syntax highlighting. Tokens only.             */
+/* ------------------------------------------------------------------ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-card);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+/* Mono, upper, letter-spaced meta label (QUERY · SQL, READ ONLY · 11 LINES). */
+.eyebrow {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--mantine-color-default-border);
+}
+
+.body {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The line-number gutter. Vertical scroll is synced to the textarea in JS;
+   it never scrolls horizontally, so it stays pinned while code scrolls. */
+.gutter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  overflow: hidden;
+  padding: 12px 0;
+  z-index: 1;
+  background-color: var(--color-card);
+}
+
+.gutterLine {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 22px;
+  padding-right: 14px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.gutterLine[data-active='true'] {
+  color: var(--color-primary);
+  font-weight: 700;
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.gutterLine[data-error='true'] {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* The red square marking an error line in the gutter. */
+.errorSquare {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background-color: var(--color-error);
+}
+
+/* Highlight + textarea layers share identical metrics so the caret lines up. */
+.pre,
+.textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  padding: 12px 16px 12px 48px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 14px;
+  line-height: 22px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.pre {
+  color: var(--color-text);
+  pointer-events: none;
+  scrollbar-width: none;
+}
+
+.pre::-webkit-scrollbar {
+  display: none;
+}
+
+.codeLine {
+  display: block;
+  min-width: 100%;
+  height: 22px;
+}
+
+.codeLine[data-active='true'] {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.textarea {
+  color: transparent;
+  resize: none;
+}
+
+/* The single error message below the body. */
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  color: var(--color-error);
+}

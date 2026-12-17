@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Box } from '@mantine/core'
 import { ChartCard } from '../../charts/ChartCard'
+import { Button } from '../../components/Button'
+import { useBrand } from '../../ThemeProvider'
 import { token } from '../../theme'
 import classes from './CodeEditor.module.css'
 
@@ -29,6 +31,12 @@ export interface CodeEditorProps {
   height?: number
   /** Show the ChartCard edit pencil next to the title. */
   editable?: boolean
+  /** Language shown in the Editorial header meta (e.g. "SQL"). Editorial only. */
+  language?: string
+  /** An error to surface: a red square on `line` (1-based) + a message below. Editorial only. */
+  error?: { line: number; message: string }
+  /** When set, shows a "Run query" button in the Editorial header. Editorial only. */
+  onRun?: () => void
 }
 
 type SqlTokenType = 'keyword' | 'function' | 'string' | 'number' | 'comment' | 'punct' | 'plain'
@@ -41,6 +49,21 @@ const TOKEN_COLOR: Record<SqlTokenType, string | undefined> = {
   comment: token.textSecondary,
   punct: token.textSecondary,
   plain: undefined, // inherits the base text color
+}
+
+/**
+ * Editorial coloring per the spec: "blue keywords, bold functions, pale
+ * strings, grey comments. No pink or green." Keywords carry the brand blue
+ * (`primary`), functions stay ink but bold, everything quiet is secondary text.
+ */
+const EDITORIAL_TOKEN: Record<SqlTokenType, { color?: string; bold?: boolean }> = {
+  keyword: { color: token.primary, bold: true },
+  function: { color: token.text, bold: true },
+  string: { color: token.textSecondary },
+  number: { color: token.textSecondary },
+  comment: { color: token.textSecondary },
+  punct: { color: token.textSecondary },
+  plain: {}, // inherits the base text color
 }
 
 const KEYWORDS = new Set([
@@ -108,6 +131,19 @@ function tokenizeSql(code: string): SqlToken[] {
   return tokens
 }
 
+/** Tokenize, then split into per-line token runs (for the gutter/line layout). */
+function tokenizeLines(code: string): SqlToken[][] {
+  const lines: SqlToken[][] = [[]]
+  for (const tok of tokenizeSql(code)) {
+    const parts = tok.value.split('\n')
+    parts.forEach((part, index) => {
+      if (index > 0) lines.push([])
+      if (part) lines[lines.length - 1].push({ type: tok.type, value: part })
+    })
+  }
+  return lines
+}
+
 export const DATA_METRICS_SQL = `-- SQL behind the Data & Metrics grid
 -- Regional gas output vs each region's weekly average
 SELECT
@@ -138,7 +174,16 @@ const BASE: CSSProperties = {
   background: 'transparent',
 }
 
-export function CodeEditor({
+/**
+ * Picks the brand presentation: Editorial gets the flat header + gutter panel;
+ * Atlas keeps its existing ChartCard-wrapped overlay editor, unchanged.
+ */
+export function CodeEditor(props: CodeEditorProps) {
+  const { brand } = useBrand()
+  return brand === 'editorial' ? <EditorialCodeEditor {...props} /> : <AtlasCodeEditor {...props} />
+}
+
+function AtlasCodeEditor({
   title = 'Query',
   value,
   defaultValue = DATA_METRICS_SQL,
@@ -219,5 +264,184 @@ export function CodeEditor({
         />
       </Box>
     </ChartCard>
+  )
+}
+
+/** Renders one line's tokens with the Editorial color/weight map. */
+function renderEditorialLine(tokens: SqlToken[]): ReactNode {
+  if (tokens.length === 0) return '\u200b' // zero-width space keeps empty lines tall
+  return tokens.map((tok, index) => {
+    const style = EDITORIAL_TOKEN[tok.type]
+    return (
+      <span key={index} style={{ color: style.color, fontWeight: style.bold ? 700 : undefined }}>
+        {tok.value}
+      </span>
+    )
+  })
+}
+
+/**
+ * Editorial code editor: a flat panel with a header (`QUERY · SQL` left,
+ * `READ ONLY · N LINES` or a Run button right), a line-number gutter, and
+ * read-only-by-default syntax highlighting. Long lines scroll sideways (never
+ * wrap). When editing, the caret's line is highlighted; an `error` paints a red
+ * square in the gutter and a single message below. Tokens only.
+ */
+function EditorialCodeEditor({
+  title = 'Query',
+  value,
+  defaultValue = DATA_METRICS_SQL,
+  onChange,
+  readOnly = false,
+  height = 320,
+  language = 'SQL',
+  error,
+  onRun,
+}: CodeEditorProps) {
+  const isControlled = value !== undefined
+  const [internal, setInternal] = useState(defaultValue)
+  const code = isControlled ? value : internal
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const preRef = useRef<HTMLPreElement>(null)
+  const gutterRef = useRef<HTMLDivElement>(null)
+
+  const [activeLine, setActiveLine] = useState<number | null>(null)
+  const [focused, setFocused] = useState(false)
+
+  const lines = useMemo(() => tokenizeLines(code), [code])
+  const lineCount = lines.length
+
+  const setCode = (next: string) => {
+    if (!isControlled) setInternal(next)
+    onChange?.(next)
+  }
+
+  // Read-only shows just the (readable, scrollable) highlight layer; editing
+  // mounts a transparent textarea over it to capture input + the caret.
+  const editing = !readOnly
+
+  // Keep the gutter (and, while editing, the highlight layer) scrolled to match
+  // whichever layer the user actually scrolls — the textarea when editing, the
+  // highlight layer itself when read-only.
+  const syncScroll = () => {
+    const source = editing ? textareaRef.current : preRef.current
+    if (!source) return
+    if (editing && preRef.current) {
+      preRef.current.scrollTop = source.scrollTop
+      preRef.current.scrollLeft = source.scrollLeft
+    }
+    if (gutterRef.current) gutterRef.current.scrollTop = source.scrollTop
+  }
+
+  // Track the caret's line so we can highlight the active row while editing.
+  const updateActiveLine = (ta: HTMLTextAreaElement) => {
+    setActiveLine(ta.value.slice(0, ta.selectionStart).split('\n').length - 1)
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Tab') return
+    event.preventDefault()
+    const ta = event.currentTarget
+    const { selectionStart, selectionEnd } = ta
+    const next = `${code.slice(0, selectionStart)}  ${code.slice(selectionEnd)}`
+    setCode(next)
+    requestAnimationFrame(() => {
+      ta.selectionStart = ta.selectionEnd = selectionStart + 2
+    })
+  }
+
+  const showActive = focused && !readOnly
+  const meta = `${readOnly ? 'READ ONLY · ' : ''}${lineCount} ${lineCount === 1 ? 'LINE' : 'LINES'}`
+
+  return (
+    <Box className={classes.panel}>
+      <Box className={classes.header}>
+        <span className={classes.eyebrow}>
+          {title} · {language}
+        </span>
+        {onRun ? (
+          <Button size="xs" onClick={onRun}>
+            Run query
+          </Button>
+        ) : (
+          <span className={classes.eyebrow}>{meta}</span>
+        )}
+      </Box>
+
+      <Box className={classes.divider} />
+
+      <Box className={classes.body} style={{ height }}>
+        <Box ref={gutterRef} className={classes.gutter} aria-hidden>
+          {lines.map((_, index) => {
+            const isError = error?.line === index + 1
+            return (
+              <Box
+                key={index}
+                className={classes.gutterLine}
+                data-active={showActive && activeLine === index}
+                data-error={isError}
+              >
+                {isError && <span className={classes.errorSquare} />}
+                {index + 1}
+              </Box>
+            )
+          })}
+        </Box>
+
+        {/* Highlight layer. While editing it's a silent visual under the
+            textarea (aria-hidden); when read-only it IS the content — readable
+            and the scroll driver, so there's no stray editable textbox. */}
+        <pre
+          ref={preRef}
+          className={classes.pre}
+          aria-hidden={editing || undefined}
+          tabIndex={editing ? undefined : 0}
+          onScroll={editing ? undefined : syncScroll}
+          style={editing ? undefined : { pointerEvents: 'auto' }}
+        >
+          <code>
+            {lines.map((lineTokens, index) => (
+              <span key={index} className={classes.codeLine} data-active={showActive && activeLine === index}>
+                {renderEditorialLine(lineTokens)}
+              </span>
+            ))}
+          </code>
+        </pre>
+
+        {editing && (
+          <textarea
+            ref={textareaRef}
+            className={classes.textarea}
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value)
+              updateActiveLine(event.currentTarget)
+            }}
+            onScroll={syncScroll}
+            onKeyDown={handleKeyDown}
+            onKeyUp={(event) => updateActiveLine(event.currentTarget)}
+            onClick={(event) => updateActiveLine(event.currentTarget)}
+            onSelect={(event) => updateActiveLine(event.currentTarget)}
+            onFocus={(event) => {
+              setFocused(true)
+              updateActiveLine(event.currentTarget)
+            }}
+            onBlur={() => setFocused(false)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            style={{ caretColor: token.text }}
+          />
+        )}
+      </Box>
+
+      {error && (
+        <Box className={classes.error}>
+          <span className={classes.errorSquare} />
+          {error.message}
+        </Box>
+      )}
+    </Box>
   )
 }

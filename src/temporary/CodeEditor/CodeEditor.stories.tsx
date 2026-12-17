@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Box } from '@mantine/core'
+import { fn } from 'storybook/test'
 import { CodeEditor } from './CodeEditor'
 
 const meta = {
@@ -24,3 +25,20 @@ export const Default: Story = {}
 
 /** Read-only: still highlighted, but not editable. */
 export const ReadOnly: Story = { args: { readOnly: true } }
+
+/**
+ * Editorial, runnable: a "Run query" button in the header and (while focused)
+ * an active-line highlight. Switch the Brand toolbar to Editorial to see it.
+ */
+export const Runnable: Story = { args: { onRun: fn() } }
+
+/**
+ * Editorial error state: a red square marks the offending line in the gutter
+ * and a single message shows below. Switch the Brand toolbar to Editorial.
+ */
+export const WithError: Story = {
+  args: {
+    onRun: fn(),
+    error: { line: 9, message: 'Line 9: relation "gas_ticks" does not exist' },
+  },
+}
