@@ -56,3 +56,15 @@ export const SmallMultiples: Story = {
     </Stack>
   ),
 }
+
+/** Up to three named series on one shared scale (Editorial: blue, text, grey). */
+export const ThreeSeries: Story = {
+  args: {
+    height: 64,
+    series: [
+      { name: 'Gulf', data: [20, 22, 21, 24, 23, 26, 25, 28, 27, 30, 32, 33] },
+      { name: 'Northeast', data: [14, 15, 15, 17, 18, 19, 21, 22, 24, 25, 27, 29] },
+      { name: 'West', data: [10, 10, 11, 10, 12, 11, 13, 12, 14, 13, 15, 14] },
+    ],
+  },
+}
