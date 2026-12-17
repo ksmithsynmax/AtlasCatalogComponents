@@ -10,40 +10,25 @@
 
 /* ------------------------------------------------------------------ */
 /* Editorial variant — a flat panel with a header, a line-number       */
-/* gutter, and read-only syntax highlighting. Tokens only.             */
+/* gutter, and read-only syntax highlighting. Shared panel chrome comes */
+/* from editorialPanel.module.css; only editor-specific bits live here. */
+/* Tokens only.                                                         */
 /* ------------------------------------------------------------------ */
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--color-card);
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--atlas-radius);
-  overflow: hidden;
+  composes: panel from '../editorialPanel.module.css';
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 16px;
+  composes: header from '../editorialPanel.module.css';
 }
 
-/* Mono, upper, letter-spaced meta label (QUERY · SQL, READ ONLY · 11 LINES). */
 .eyebrow {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
+  composes: eyebrow from '../editorialPanel.module.css';
 }
 
 .divider {
-  height: 1px;
-  background-color: var(--mantine-color-default-border);
+  composes: divider from '../editorialPanel.module.css';
 }
 
 .body {
@@ -60,7 +45,7 @@
   bottom: 0;
   width: 48px;
   overflow: hidden;
-  padding: 12px 0;
+  padding: 16px 0;
   z-index: 1;
   background-color: var(--color-card);
 }
@@ -104,7 +89,7 @@
   margin: 0;
   border: 0;
   outline: none;
-  padding: 12px 16px 12px 48px;
+  padding: 16px 16px 16px 48px;
   font-family: var(--mantine-font-family-monospace);
   font-size: 14px;
   line-height: 22px;
@@ -145,7 +130,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 16px;
   border-top: 1px solid var(--mantine-color-default-border);
   font-family: var(--mantine-font-family-monospace);
   font-size: 12px;

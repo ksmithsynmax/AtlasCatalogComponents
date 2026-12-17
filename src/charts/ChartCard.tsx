@@ -36,10 +36,13 @@ export function ChartCard({ title, legend, height = 264, editable = false, child
   // Editorial is a flat, borderless surface; Atlas keeps the bordered card.
   const { brand } = useBrand()
   const withBorder = brand !== 'editorial'
+  // Editorial uses an even 16px inset/rhythm to match the shared panel chrome
+  // (CodeEditor, Console); Atlas keeps its tighter 12px rhythm.
+  const rhythm = brand === 'editorial' ? 16 : 12
   return (
     <Paper withBorder={withBorder} bg="var(--color-card)" p={16}>
       <Stack gap={0}>
-        <Group justify="space-between" align="center" wrap="nowrap" pb={12}>
+        <Group justify="space-between" align="center" wrap="nowrap" pb={rhythm}>
           <Group gap={8} align="center" wrap="nowrap" miw={0}>
             <DotsGrid width={14} height={14} style={{ color: 'var(--color-text-secondary)', flexShrink: 0 }} />
             <Text fz={13} fw={400} c={onCard(85)} truncate>
@@ -56,7 +59,7 @@ export function ChartCard({ title, legend, height = 264, editable = false, child
         <Box style={{ height: 1, marginInline: -16, background: 'var(--mantine-color-default-border)' }} />
 
         {legend && legend.length > 0 && (
-          <Group gap={16} pt={12} wrap="wrap">
+          <Group gap={16} pt={rhythm} wrap="wrap">
             {legend.map((item) => (
               <Group key={item.label} gap={6} align="center" wrap="nowrap">
                 <Box
@@ -74,7 +77,7 @@ export function ChartCard({ title, legend, height = 264, editable = false, child
           </Group>
         )}
 
-        <Box pt={12} h={height === 'auto' ? undefined : height}>
+        <Box pt={rhythm} h={height === 'auto' ? undefined : height}>
           {children}
         </Box>
       </Stack>

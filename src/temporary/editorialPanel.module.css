@@ -1,0 +1,45 @@
+/* ------------------------------------------------------------------ */
+/* Shared Editorial panel chrome. Every Editorial card-style component  */
+/* (CodeEditor, Console, …) composes these classes so the flat surface, */
+/* the mono-caps header, the 16px inset, and the hairline divider stay  */
+/* identical across the catalog. Tokens only — no hardcoded colors.     */
+/* Component-specific pieces (gutters, log lines, buttons) live in each  */
+/* component's own module and compose from here.                        */
+/* ------------------------------------------------------------------ */
+
+/* Flat, bordered surface with the brand card radius. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-card);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--atlas-radius);
+  overflow: hidden;
+}
+
+/* Header bar: even 16px inset on all sides, min-height sized so the bar
+   matches whether or not it holds an xs run button. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding: 16px;
+}
+
+/* Mono, uppercase, letter-spaced meta label (CONSOLE · IDLE, QUERY · SQL). */
+.eyebrow {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Hairline divider under the header. */
+.divider {
+  height: 1px;
+  background-color: var(--mantine-color-default-border);
+}
