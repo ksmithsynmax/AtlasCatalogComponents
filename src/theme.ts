@@ -69,30 +69,30 @@ export const editorialColors: BrandPalette = {
   light: {
     background: '#F3F4F6',
     card: '#FFFFFF',
-    primary: '#3A73C4',
-    secondary: '#9057D5',
-    accent1: '#FA4A95',
-    accent2: '#EB6330',
-    maritime: '#006CD7',
-    success: '#1C8522',
-    warning: '#C78802',
-    error: '#E5484D',
-    text: '#0C0D11',
-    textSecondary: '#4B4D52',
+    primary: '#3A72C4',
+    secondary: '#8FB0E3',
+    accent1: '#D9E2EF',
+    accent2: '#97A1AE',
+    maritime: '#1F4E9A',
+    success: '#3A72C4',
+    warning: '#F75348',
+    error: '#F75348',
+    text: '#0B0D10',
+    textSecondary: '#566070',
   },
   dark: {
-    background: '#14171C',
-    card: '#1C2127',
-    primary: '#3A73C4',
-    secondary: '#9057D5',
-    accent1: '#FA4A95',
-    accent2: '#EB6330',
-    maritime: '#2994FF',
-    success: '#25A72C',
-    warning: '#F5B800',
-    error: '#E5484D',
+    background: '#0A0E19',
+    card: '#121826',
+    primary: '#3A72C4',
+    secondary: '#2A4F8A',
+    accent1: '#2A3A52',
+    accent2: '#566070',
+    maritime: '#5C92E0',
+    success: '#3A72C4',
+    warning: '#F75348',
+    error: '#F75348',
     text: '#F3F4F6',
-    textSecondary: '#969A9F',
+    textSecondary: '#9AA4B0',
   },
 }
 
@@ -277,14 +277,13 @@ const themeCache = new Map<BrandId, BrandTheme>()
  * `virtualColor` to swap the exact value per scheme.
  */
 /**
- * Font stacks. Web fonts are avoided, so these are system stacks. Editorial
- * follows the SynMax "Briefing" skill's sans; Atlas keeps its existing system
- * sans. Both brands share the skill's mono stack for labels/dates/IDs/rail text.
+ * Font stacks, shared with the Atlas prototype so text renders the same in both:
+ * Inter for text in both brands, JetBrains Mono for labels/dates/IDs/rail text.
+ * Both are bundled web fonts (loaded in ThemeProvider), so every OS shows the same faces.
  */
-const EDITORIAL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-const SKILL_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-const ATLAS_SANS =
-  '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif'
+const ATLAS_SANS = "'Inter Variable', Inter, system-ui, -apple-system, sans-serif"
+const EDITORIAL_SANS = ATLAS_SANS
+const SKILL_MONO = "'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace"
 
 export function createBrandTheme(brand: BrandId): BrandTheme {
   const cached = themeCache.get(brand)
@@ -397,6 +396,9 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       // page background in dark mode — a crisp high-contrast label on the
       // bright `primary` fill either way.
       '--button-filled-label': light.card,
+      // Label/icon color on a `primary`-filled control (e.g. active filter
+      // chips). White (`card`) in light mode reads crisply on the brand blue.
+      '--button-on-primary': light.card,
       '--mantine-color-body': light.background,
       '--mantine-color-text': light.text,
       '--mantine-color-dimmed': light.textSecondary,
@@ -408,6 +410,9 @@ export function createBrandTheme(brand: BrandId): BrandTheme {
       ...tokenVars(dark),
       ...atlasAliasVars(dark, 'dark'),
       '--button-filled-label': dark.background,
+      // On the darker Editorial blue, white stays legible; Atlas's lighter teal
+      // keeps its dark (page-background) label, matching its filled buttons.
+      '--button-on-primary': isEditorial ? light.card : dark.background,
       '--mantine-color-body': dark.background,
       '--mantine-color-text': dark.text,
       '--mantine-color-dimmed': dark.textSecondary,

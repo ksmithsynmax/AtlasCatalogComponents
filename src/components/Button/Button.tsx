@@ -16,6 +16,13 @@ export type ButtonProps = MantineButtonProps &
     download?: string | boolean
     target?: string
     rel?: string
+    /**
+     * Which accent the variant paints with. `'brand'` (default) uses the brand
+     * accent — Atlas teal `primary`, Editorial monochrome `text`. `'primary'`
+     * forces the `primary` token in **any** brand (e.g. the brand-blue fill on
+     * an active filter chip), so the label flips to `--button-on-primary`.
+     */
+    accent?: 'brand' | 'primary'
   }
 
 const BD = 'calc(0.0625rem * var(--mantine-scale)) solid'
@@ -39,7 +46,7 @@ const HOVER_TINT = '8%'
  * so all six brand × variant states feel identical in light and dark. Applied
  * through Mantine's `--button-*` vars so the `:hover` rule keeps working.
  */
-export function Button({ className, ...props }: ButtonProps) {
+export function Button({ className, accent: accentProp = 'brand', ...props }: ButtonProps) {
   const { brand } = useBrand()
   const editorial = brand === 'editorial'
   // Default variant is `filled`; only that variant sits on a solid fill.
@@ -48,8 +55,13 @@ export function Button({ className, ...props }: ButtonProps) {
   const isOutline = variant === 'outline'
   const isSubtle = variant === 'subtle'
 
-  // Brand accent: Atlas = teal `primary`, Editorial = monochrome `text`.
-  const accent = editorial ? 'var(--color-text)' : 'var(--color-primary)'
+  // Accent: `primary` forces the primary token in any brand; otherwise the
+  // brand accent — Atlas teal `primary`, Editorial monochrome `text`.
+  const accent =
+    accentProp === 'primary' ? 'var(--color-primary)' : editorial ? 'var(--color-text)' : 'var(--color-primary)'
+  // The crisp label/icon color on a solid fill. `primary` fills use the
+  // dedicated on-primary token (legible on the brand-blue in both schemes).
+  const filledLabel = accentProp === 'primary' ? 'var(--button-on-primary)' : 'var(--button-filled-label)'
 
   const vars = () => {
     const root: Record<string, string> = {}
@@ -59,7 +71,7 @@ export function Button({ className, ...props }: ButtonProps) {
       // lightening the fill a touch since it's already dark/saturated.
       root['--button-bg'] = accent
       root['--button-bd'] = `${BD} transparent`
-      root['--button-hover'] = `color-mix(in srgb, var(--button-filled-label) ${HOVER_TINT}, ${accent})`
+      root['--button-hover'] = `color-mix(in srgb, ${filledLabel} ${HOVER_TINT}, ${accent})`
     } else if (isOutline) {
       // Accent border + label; hover overlays the accent tint on the transparent fill.
       root['--button-color'] = accent
@@ -86,9 +98,9 @@ export function Button({ className, ...props }: ButtonProps) {
   // The section slot (left/right icons) needs the color too, or icons keep the
   // default light color and clash with the dark label.
   if (isFilled) {
-    const filledLabel = { color: 'var(--button-filled-label)' }
-    styles.label = filledLabel
-    styles.section = filledLabel
+    const filledLabelStyle = { color: filledLabel }
+    styles.label = filledLabelStyle
+    styles.section = filledLabelStyle
   }
 
   // Cast for the polymorphic spread: Mantine's default (button) call signature
