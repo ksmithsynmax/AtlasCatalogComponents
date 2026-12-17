@@ -3,17 +3,20 @@ import { ArrowDown, ArrowUp } from '@untitledui/icons'
 import { ChartCard } from '../../charts/ChartCard'
 import { seriesColor } from '../../charts/chartTheme'
 import { token } from '../../theme'
+import { useBrand } from '../../ThemeProvider'
 import { Sparkline } from '../Sparkline'
+import classes from './StatCard.module.css'
 
 /**
  * TEMPORARY COMPONENT — kept only so existing dashboards that already reference a
  * stat card don't break. Some of these may not be part of the long-term system.
  *
- * A single headline metric: a big value + unit, a colored delta chip (up =
- * success, down = error), high / low sub-stats, and a {@link Sparkline} along the
- * bottom. Built on the shared {@link ChartCard} chrome so it matches the catalog;
- * every color resolves to a palette token (the chip tint is a `color-mix` of the
- * semantic token), so it restyles per Brand / scheme.
+ * A single headline metric: a big value + unit, a change indicator, high / low
+ * sub-stats, and a {@link Sparkline} along the bottom. Atlas uses the shared
+ * {@link ChartCard} chrome with a tinted up/down (success/error) delta pill;
+ * Editorial is a flat panel with a mono-caps label, a solid square change tag
+ * (blue up / text colour down — a fall is never red), an optional red-square
+ * warning line, and a no-data state. Every color resolves to a palette token.
  */
 export interface StatCardProps {
   /** Card header / metric name. */
@@ -23,26 +26,122 @@ export interface StatCardProps {
   /** Unit shown after the figure and in the H/L line, e.g. `'Bcf/d'`. */
   unit?: string
   /** Absolute change over the period (sign drives direction when `deltaPercent` is
-   *  absent). Omit both `delta` and `deltaPercent` to hide the delta badge. */
+   *  absent). Omit both `delta` and `deltaPercent` to hide the change indicator. */
   delta?: number
-  /** Percentage change; its sign sets up (success) vs down (error). Omit to hide the badge. */
+  /** Percentage change; its sign sets up vs down. Omit to hide the indicator. */
   deltaPercent?: number
-  /** Period high. */
+  /** Period high. Pass an empty string to hide the H/L line (Editorial). */
   high?: string
-  /** Period low. */
+  /** Period low. Pass an empty string to hide the H/L line (Editorial). */
   low?: string
   /** Sparkline series, oldest → newest. */
   data?: number[]
   /** Sparkline color. Defaults to the first series token (independent of delta). */
   sparklineColor?: string
-  /** Show the ChartCard edit pencil next to the title. */
+  /** Show the ChartCard edit pencil next to the title (Atlas). */
   editable?: boolean
-  /** Overall card body height in px. Smaller values tuck the sparkline closer
-   *  to the H/L line (the body is bottom-aligned). */
+  /** Overall card body height in px. */
   height?: number
+  /** A real alert line (red square + message) under the stats (Editorial). */
+  warning?: string
+  /** No-data state: shows a dash and this "since when" note, no sparkline (Editorial). */
+  noReadingSince?: string
 }
 
-export function StatCard({
+export function StatCard(props: StatCardProps) {
+  const { brand } = useBrand()
+  return brand === 'editorial' ? <EditorialStatCard {...props} /> : <AtlasStatCard {...props} />
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial                                                            */
+/* ------------------------------------------------------------------ */
+
+function EditorialStatCard({
+  title = 'US dry gas · 120 days',
+  value = '109.65',
+  unit = 'Bcf/d',
+  delta,
+  deltaPercent,
+  high = '113.93',
+  low = '107.83',
+  data,
+  height = 232,
+  warning,
+  noReadingSince,
+}: StatCardProps) {
+  const direction = deltaPercent ?? delta
+  const hasDelta = direction !== undefined
+  const up = (direction ?? 0) > 0
+  const down = (direction ?? 0) < 0
+
+  // A fall is never red: up = blue, down / zero = the text colour. White-on-fill
+  // label resolves to the card color so it inverts correctly in dark mode.
+  const tagBg = up ? 'var(--color-primary)' : 'var(--color-text)'
+  const tagFg = up ? 'var(--button-on-primary)' : 'var(--color-card)'
+  const glyph = up ? '▲' : down ? '▼' : '■'
+  const pctSign = up ? '+' : down ? '−' : ''
+
+  const changeText = [
+    delta !== undefined ? Math.abs(delta).toFixed(2) : null,
+    deltaPercent !== undefined ? `(${pctSign}${Math.abs(deltaPercent).toFixed(2)}%)` : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const showRange = !noReadingSince && Boolean(high) && Boolean(low)
+
+  return (
+    <Box className={classes.card} style={{ height }}>
+      <span className={classes.eyebrow}>{title}</span>
+
+      {noReadingSince ? (
+        <>
+          <Box className={classes.dash} mt={4} />
+          <Text className={classes.noData}>{noReadingSince}</Text>
+        </>
+      ) : (
+        <>
+          <Text className={classes.value}>
+            {value}
+            <span className={classes.unit}>{unit}</span>
+          </Text>
+
+          {hasDelta && (
+            <Box className={classes.tag} style={{ backgroundColor: tagBg, color: tagFg }}>
+              <span aria-hidden>{glyph}</span>
+              <span>{changeText}</span>
+            </Box>
+          )}
+
+          {showRange && (
+            <Text className={classes.hl}>
+              H {high}
+              <span style={{ display: 'inline-block', width: 20 }} />L {low}
+            </Text>
+          )}
+
+          {warning && (
+            <Box className={classes.warn}>
+              <Box className={classes.square} style={{ backgroundColor: token.error }} />
+              {warning}
+            </Box>
+          )}
+
+          <Box className={classes.spark}>
+            <Sparkline variant="area" data={data} height={56} />
+          </Box>
+        </>
+      )}
+    </Box>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Atlas (unchanged)                                                    */
+/* ------------------------------------------------------------------ */
+
+function AtlasStatCard({
   title = 'US dry gas, 120 days',
   value = '109.65',
   unit = 'Bcf/d',

@@ -1,0 +1,85 @@
+/* Editorial StatCard: a flat panel (shared chrome) holding one headline metric. */
+
+.card {
+  composes: panel from '../editorialPanel.module.css';
+  padding: 16px;
+  gap: 8px;
+}
+
+.eyebrow {
+  composes: eyebrow from '../editorialPanel.module.css';
+}
+
+/* Headline figure: 44px per the spec, with the unit in grey beside it. */
+.value {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.unit {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* Change tag: a solid square (sharp) tag. Blue for up, text colour for down /
+   zero — a fall is never red. Colors are set inline from tokens. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* High / low on one mono line. */
+.hl {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}
+
+/* A real warning: red square + message. Separate from the (never-red) change tag. */
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Small solid square bullet for the warning line. */
+.square {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+/* No-data: a grey dash where the value would be, plus a "since when" line. */
+.dash {
+  width: 28px;
+  height: 6px;
+  border-radius: 2px;
+  background-color: var(--color-text-secondary);
+}
+
+.noData {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Trend line pinned to the bottom of the card. */
+.spark {
+  margin-top: auto;
+}

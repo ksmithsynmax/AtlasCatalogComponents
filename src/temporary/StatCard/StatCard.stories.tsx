@@ -41,5 +41,29 @@ export const Up: Story = {
   },
 }
 
-/** Edit state: the ChartCard pencil appears next to the title. */
+/** Edit state: the ChartCard pencil appears next to the title (Atlas). */
 export const Editable: Story = { args: { editable: true } }
+
+/** A real alert: a red-square warning line (Editorial). The change tag stays
+ *  never-red — here it's a neutral zero. */
+export const Warning: Story = {
+  args: {
+    title: 'Storage · 30 days',
+    value: '3,214',
+    unit: 'Bcf',
+    delta: 0,
+    deltaPercent: 0,
+    high: '',
+    low: '',
+    warning: 'Below the 5-year minimum for this week',
+    data: [30, 28, 26, 27, 24, 22, 23, 20, 21, 19, 18, 17],
+  },
+}
+
+/** No-data state: a dash and a "since when" note, no sparkline (Editorial). */
+export const NoData: Story = {
+  args: {
+    title: 'LNG feedgas · 30 days',
+    noReadingSince: 'No reading since 12 Dec',
+  },
+}
