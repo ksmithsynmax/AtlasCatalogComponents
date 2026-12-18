@@ -1,16 +1,27 @@
 import { Box, Group, Text } from '@mantine/core'
 import { token } from '../../theme'
+import { useBrand } from '../../ThemeProvider'
+import classes from './Status.module.css'
 
 /**
  * TEMPORARY COMPONENT — kept only so existing dashboards that already reference a
  * status light don't break. Some of these may not be part of the long-term system.
  *
- * A traffic light: a single dot (and optional label) that turns green / yellow /
- * red. The tone comes either from an explicit `tone` or from a numeric `value`
- * against `thresholds`. Maps straight to the semantic palette tokens
- * (`success` / `warning` / `error`), so it restyles per Brand / scheme.
+ * The state of a source, feed, or system. Atlas is a traffic-light dot (green /
+ * yellow / red) mapped to the semantic palette. Editorial uses an 8px square
+ * (never a dot): operational (green), degraded (orange, half-filled), outage
+ * (red), not-monitored (outline), streaming (grey). The state word is always
+ * shown, so it reads without colour. It renders as a line (lists) or an outlined
+ * tag (tables / headers), and also supports a separate never-red trend form
+ * (rising / flat / falling arrows, with an optional figure). Tokens only.
  */
 export type StatusTone = 'success' | 'warning' | 'error'
+
+/** Editorial status states. */
+export type StatusState = 'operational' | 'degraded' | 'outage' | 'notMonitored' | 'streaming'
+
+/** Editorial trend direction — a figure's movement, not a status (never red). */
+export type StatusTrend = 'rising' | 'flat' | 'falling'
 
 export interface StatusThresholds {
   /** `value >= good` → green (success). */
@@ -20,18 +31,24 @@ export interface StatusThresholds {
 }
 
 export interface StatusProps {
-  /** Explicit tone. Overrides `value`/`thresholds` when set. */
+  /** Explicit tone (Atlas). Overrides `value`/`thresholds` when set. */
   tone?: StatusTone
   /** Numeric value evaluated against `thresholds` when `tone` is not given. */
   value?: number
   /** Cutoffs mapping `value` → tone. */
   thresholds?: StatusThresholds
-  /** Text beside the light. */
+  /** Text beside the marker. Defaults to the state's word (Editorial). */
   label?: string
-  /** `dot` (default) = bare dot + text; `badge` = filled pill. */
-  variant?: 'dot' | 'badge'
-  /** Dot diameter in px. */
+  /** Atlas: `dot` | `badge`. Editorial: `line` (lists) | `tag` (tables/headers). */
+  variant?: 'dot' | 'badge' | 'line' | 'tag'
+  /** Marker diameter in px (Atlas dot). */
   size?: number
+  /** Editorial status state. Overrides `tone`/`value` when set. */
+  state?: StatusState
+  /** Editorial trend form. When set, renders a trend indicator instead of a status. */
+  trend?: StatusTrend
+  /** Figure shown after the trend label, e.g. `'−1.1%'` (Editorial trend). */
+  figure?: string
 }
 
 const TONE_COLOR: Record<StatusTone, string> = {
@@ -48,7 +65,108 @@ function resolveTone(tone: StatusTone | undefined, value: number, thresholds: St
   return 'error'
 }
 
-export function Status({
+export function Status(props: StatusProps) {
+  const { brand } = useBrand()
+  return brand === 'editorial' ? <EditorialStatus {...props} /> : <AtlasStatus {...props} />
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial                                                            */
+/* ------------------------------------------------------------------ */
+
+const STATE_CLASS: Record<StatusState, string> = {
+  operational: classes.operational,
+  degraded: classes.degraded,
+  outage: classes.outage,
+  notMonitored: classes.notMonitored,
+  streaming: classes.streaming,
+}
+
+const STATE_WORD: Record<StatusState, string> = {
+  operational: 'Operational',
+  degraded: 'Degraded',
+  outage: 'Outage',
+  notMonitored: 'Not monitored',
+  streaming: 'Streaming',
+}
+
+const TONE_STATE: Record<StatusTone, StatusState> = {
+  success: 'operational',
+  warning: 'degraded',
+  error: 'outage',
+}
+
+const TREND_GLYPH: Record<StatusTrend, string> = {
+  rising: '▲',
+  flat: '–',
+  falling: '▼',
+}
+
+const TREND_ARROW_CLASS: Record<StatusTrend, string> = {
+  rising: classes.arrowRising,
+  flat: classes.arrowFlat,
+  falling: classes.arrowFalling,
+}
+
+function EditorialStatus({
+  tone,
+  value = 2.4,
+  thresholds = { good: 0, warn: -2 },
+  label,
+  variant = 'line',
+  state,
+  trend,
+  figure,
+}: StatusProps) {
+  // Trend is its own form — never red.
+  if (trend) {
+    return (
+      <Box className={classes.trend} role="status">
+        <span className={`${classes.trendArrow} ${TREND_ARROW_CLASS[trend]}`} aria-hidden>
+          {TREND_GLYPH[trend]}
+        </span>
+        <span className={classes.trendLabel}>{label ?? `US output · ${trend}`}</span>
+        {figure && <span className={classes.trendFigure}>{figure}</span>}
+      </Box>
+    )
+  }
+
+  const resolvedState = state ?? TONE_STATE[resolveTone(tone, value, thresholds)]
+  const word = label ?? STATE_WORD[resolvedState]
+  const square = <Box component="span" className={`${classes.square} ${STATE_CLASS[resolvedState]}`} aria-hidden />
+
+  // Outlined tag for tables/headers; plain line for lists.
+  if (variant === 'tag' || variant === 'badge') {
+    const tagLabelClass = resolvedState === 'notMonitored' ? `${classes.tagLabel} ${classes.labelMuted}` : classes.tagLabel
+    return (
+      <Box className={classes.tag} role="status">
+        {square}
+        <span className={tagLabelClass}>{word}</span>
+      </Box>
+    )
+  }
+
+  const lineLabelClass = [
+    classes.lineLabel,
+    resolvedState === 'outage' && classes.labelBold,
+    resolvedState === 'notMonitored' && classes.labelMuted,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <Box className={classes.line} role="status">
+      {square}
+      <span className={lineLabelClass}>{word}</span>
+    </Box>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Atlas (unchanged)                                                    */
+/* ------------------------------------------------------------------ */
+
+function AtlasStatus({
   tone,
   value = 2.4,
   thresholds = { good: 0, warn: -2 },
@@ -60,12 +178,7 @@ export function Status({
   const color = TONE_COLOR[resolved]
 
   const dot = (
-    <Box
-      w={size}
-      h={size}
-      style={{ background: color, borderRadius: '50%', flexShrink: 0 }}
-      aria-hidden
-    />
+    <Box w={size} h={size} style={{ background: color, borderRadius: '50%', flexShrink: 0 }} aria-hidden />
   )
 
   if (variant === 'badge') {

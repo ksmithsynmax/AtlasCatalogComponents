@@ -1,0 +1,138 @@
+/* Editorial Status: 8px squares (never round) for states, shown as a line or an
+   outlined tag, plus a separate never-red trend form. Tokens only. */
+
+/* 8px square marker. box-sizing keeps every variant the same footprint whether
+   it has a border (not-monitored) or not (filled states). */
+.square {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  display: inline-block;
+}
+
+/* Operational: solid green. */
+.operational {
+  background-color: var(--color-success);
+}
+
+/* Outage: solid red. */
+.outage {
+  background-color: var(--color-error);
+}
+
+/* Degraded: orange outline, half-filled (solid left, empty right). Reads as
+   "partial" without relying on colour alone (the word is always shown too). */
+.degraded {
+  border: 1px solid var(--color-warning);
+  background-image: linear-gradient(90deg, var(--color-warning) 50%, transparent 50%);
+}
+
+/* Not monitored: empty outline. */
+.notMonitored {
+  border: 1px solid var(--mantine-color-default-border);
+  background-color: transparent;
+}
+
+/* Streaming: grey, gently pulsing to read as "live". */
+.streaming {
+  background-color: var(--color-text-secondary);
+  animation: statusPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming {
+    animation: none;
+  }
+}
+
+/* Line form: square + label, for lists. */
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lineLabel {
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+/* Outage is emphasised; not-monitored is de-emphasised. */
+.labelBold {
+  font-weight: 700;
+}
+
+.labelMuted {
+  color: var(--color-text-secondary);
+}
+
+/* Tag form: outlined box with the square inside + uppercase mono label, for
+   tables and headers. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 2px;
+}
+
+.tagLabel {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* Trend form: arrow + label (+ optional figure). Never red — neutral text. */
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trendArrow {
+  flex: none;
+  width: 10px;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Rising is blue, flat is grey, falling is the text colour — never red. */
+.arrowRising {
+  color: var(--color-primary);
+}
+
+.arrowFlat {
+  color: var(--color-text-secondary);
+}
+
+.arrowFalling {
+  color: var(--color-text);
+}
+
+.trendLabel {
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.trendFigure {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+}
