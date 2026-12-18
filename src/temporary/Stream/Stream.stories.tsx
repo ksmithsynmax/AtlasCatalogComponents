@@ -44,7 +44,7 @@ function SimulatedFeed() {
     return () => clearInterval(id)
   }, [])
 
-  return <Stream title="Bitstamp BTC/USD · live_trades (simulated)" lines={lines} />
+  return <Stream title="Bitstamp BTC/USD · live_trades" lines={lines} />
 }
 
 /** Raw messages scrolling in from a simulated Bitstamp BTC/USD trade feed. */
